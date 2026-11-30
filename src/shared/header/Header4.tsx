@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import MainMenu from "@/shared/MainMenu";
 import Topbar from "./Topbar";
+import { useMobileMenuCloneRefs } from "@/shared/mobile-menu/MobileMenuCloneContext";
 
 export default function Header4() {
+    const { menuSourceRef } = useMobileMenuCloneRefs();
     return (
         <>
             <header className="z-index-5 bg-neutral-50">
@@ -12,51 +13,47 @@ export default function Header4() {
                     <div className="at-header-area at-header-spacing bg-neutral-0 rounded-4 mx-lg-3 mx-2 mt-3 border-100">
                         <div className="container">
                             <div className="row align-items-center">
-                                <div className="col-xxl-3 col-lg-1 col-6">
+                                <div className="col-xxl-3 col-lg-2 col-6">
                                     <div className="at-header-logo">
-                                        <Link to="/">
-                                            <img
-                                                width={28}
-                                                height={30}
-                                                src="/assets/imgs/template/logo/favicon.svg"
-                                                alt="Klarus AI"
-                                                style={{ width: "auto", height: "auto" }} loading="lazy" />
-                                            <h6 className="fw-700 fz-24 mb-0">Klarus AI</h6>
+                                        <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
+                                            <div className="d-inline-flex align-items-center justify-content-center bg-neutral-900 text-white rounded-3 fw-bold fz-18" style={{ width: 36, height: 36 }}>
+                                                AJ
+                                            </div>
+                                            <div>
+                                                <h6 className="fw-700 fz-20 mb-0 lh-1">AAMIR JAVED</h6>
+                                                <span className="fz-font-xs text-muted fw-600 text-uppercase letter-spacing-1">AI & Full-Stack</span>
+                                            </div>
                                         </Link>
                                     </div>
                                 </div>
-                                <div className="col-xxl-6 col-lg-7 mx-auto d-none d-xl-flex justify-content-center">
+                                <div className="col-xxl-6 col-lg-6 mx-auto d-none d-xl-flex justify-content-center">
                                     <div className="at-main-menu d-inline-flex justify-content-center">
                                         <nav className="at-mobile-menu-active">
-                                            <MainMenu />
+                                            <ul ref={menuSourceRef} className="d-flex align-items-center gap-4 list-unstyled mb-0">
+                                                <li>
+                                                    <a href="#about" className="fw-500 fz-font-sm text-dark text-decoration-none">About</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#skills" className="fw-500 fz-font-sm text-dark text-decoration-none">Skills</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#projects" className="fw-500 fz-font-sm text-dark text-decoration-none">Projects</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#experience" className="fw-500 fz-font-sm text-dark text-decoration-none">Experience</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#certifications" className="fw-500 fz-font-sm text-dark text-decoration-none">Certifications</a>
+                                                </li>
+                                                <li>
+                                                    <a href="#contact" className="fw-500 fz-font-sm text-dark text-decoration-none">Contact</a>
+                                                </li>
+                                            </ul>
                                         </nav>
                                     </div>
                                 </div>
                                 <div className="col-xxl-3 col-lg-4 col-6">
                                     <div className="at-header-right gap-3 d-flex justify-content-end align-items-center">
-                                        <button
-                                            type="button"
-                                            className="at-header-search-btn at-search-click"
-                                            aria-label="Search"
-                                        >
-                                            <svg
-                                                width="20"
-                                                height="20"
-                                                viewBox="0 0 20 20"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                            >
-                                                <path
-                                                    d="M18.7508 18.5233L13.5538 13.392M13.5538 13.392C14.9604 12.0032 15.7506 10.1196 15.7506 8.15551C15.7506 6.19144 14.9604 4.30782 13.5538 2.91902C12.1472 1.53022 10.2395 0.75 8.25028 0.75C6.26108 0.75 4.35336 1.53022 2.94678 2.91902C1.54021 4.30782 0.75 6.19144 0.75 8.15551C0.75 10.1196 1.54021 12.0032 2.94678 13.392C4.35336 14.7808 6.26108 15.561 8.25028 15.561C10.2395 15.561 12.1472 14.7808 13.5538 13.392Z"
-                                                    stroke="currentColor"
-                                                    strokeWidth="1.5"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                />
-                                            </svg>
-                                        </button>
-                                        <div className="dark-light-mode">
-                                        </div>
                                         <button
                                             type="button"
                                             className="at-menu-bar at-header-sidebar-btn"
@@ -70,7 +67,7 @@ export default function Header4() {
                                                 fill="none"
                                             >
                                                 <path
-                                                    d="M1 2C1 1.73478 1.10536 1.48043 1.29289 1.29289C1.48043 1.10536 1.73478 1 2 1H6C6.26522 1 6.51957 1.10536 6.70711 1.29289C6.89464 1.48043 7 1.73478 7 2V6C7 6.26522 6.89464 6.51957 6.70711 6.70711C6.51957 6.89464 6.26522 7 6 7H2C1.73478 7 1.48043 6.89464 1.29289 6.70711C1.10536 6.51957 1 6.26522 1 6V2ZM11 2C11 1.73478 11.1054 1.48043 11.2929 1.29289C11.4804 1.10536 11.7348 1 12 1H16C16.2652 1 16.5196 1.10536 16.7071 1.29289C16.8946 1.48043 17 1.73478 17 2V6C17 6.26522 16.8946 6.51957 16.7071 6.70711C16.5196 6.89464 16.2652 7 16 7H12C11.7348 7 11.4804 6.89464 11.2929 6.70711C11.1054 6.51957 11 6.26522 11 6V2ZM1 12C1 11.7348 1.10536 11.4804 1.29289 11.2929C1.48043 11.1054 1.73478 11 2 11H6C6.26522 11 6.51957 11.1054 6.70711 11.2929C6.89464 11.4804 7 11.7348 7 12V16C7 16.2652 6.89464 16.5196 6.70711 16.7071C6.51957 16.8946 6.26522 17 6 17H2C1.73478 17 1.48043 16.8946 1.29289 16.7071C1.10536 16.5196 1 16.2652 1 16V12ZM11 12C11 11.7348 11.1054 11.4804 11.2929 11.2929C11.4804 11.1054 11.7348 11 12 11H16C16.2652 11 16.5196 11.1054 16.7071 11.2929C16.8946 11.4804 17 11.7348 17 12V16C17 16.2652 16.8946 16.5196 16.7071 16.7071C16.5196 16.8946 16.2652 17 16 17H12C11.7348 17 11.4804 16.8946 11.2929 16.7071C11.1054 16.5196 11 16.2652 11 16V12Z"
+                                                    d="M1 2C1 1.73478 1.10536 1.48043 1.29289 1.29289C1.48043 1.10536 1.73478 1 2 1H6C6.26522 1 6.51957 1.10536 6.70711 1.29289C6.89464 1.48043 7 1.73478 7 2V6C7 6.26522 6.89464 6.51957 6.70711 6.70711C6.51957 6.89464 6.26522 7 6 7H2C1.73478 7 1.48043 6.89464 1.29289 6.70711C1.10536 6.51957 1 6.26522 1 6V2ZM11 2C11 1.73478 11.1054 1.48043 11.2929 1.29289C11.4804 1.10536 11.7348 1 12 1H16C16.2652 1 16.5196 1.10536 16.7071 1.29289C16.8946 1.48043 17 1.73478 17 2V6C17 6.26522 16.8946 6.51957 16.7071 6.70711C16.5196 6.89464 16.2652 7 16 7H12C11.7348 7 11.4804 6.89464 11.2929 6.70711C11.1054 6.51957 11 6.26522 11 6V2ZM1 12C1 11.7348 1.10536 1.48043 1.29289 11.2929C1.48043 11.1054 1.73478 11 2 11H6C6.26522 11 6.51957 11.1054 6.70711 11.2929C6.89464 11.4804 7 11.7348 7 12V16C7 16.2652 6.89464 16.5196 6.70711 16.7071C6.51957 16.8946 6.26522 17 6 17H2C1.73478 17 1.48043 16.8946 1.29289 16.7071C1.10536 16.5196 1 16.2652 1 16V12ZM11 12C11 11.7348 11.1054 11.4804 11.2929 11.2929C11.4804 11.1054 11.7348 11 12 11H16C16.2652 11 16.5196 11.1054 16.7071 11.2929C16.8946 11.4804 17 11.7348 17 12V16C17 16.2652 16.8946 16.5196 16.7071 16.7071C16.5196 16.8946 16.2652 17 16 17H12C11.7348 17 11.4804 16.8946 11.2929 16.7071C11.1054 16.5196 11 16.2652 11 16V12Z"
                                                     stroke="currentColor"
                                                     strokeWidth="2"
                                                     strokeLinecap="round"
@@ -78,12 +75,12 @@ export default function Header4() {
                                                 />
                                             </svg>
                                         </button>
-                                        <Link className="at-btn d-none d-md-block" to="/pricing">
+                                        <a className="at-btn d-none d-md-block" href="#contact">
                                             <span>
-                                                <span className="text-1 text-capitalize">Get started</span>
-                                                <span className="text-2 text-capitalize">Get started</span>
+                                                <span className="text-1 text-capitalize">Let&apos;s Talk</span>
+                                                <span className="text-2 text-capitalize">Let&apos;s Talk</span>
                                             </span>
-                                        </Link>
+                                        </a>
                                     </div>
                                 </div>
                             </div>

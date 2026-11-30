@@ -155,6 +155,10 @@ export default function MainLayout({
           btn?.setAttribute("aria-expanded", String(!isOpen));
         }
       }
+      if (t.closest(".at-offcanvas-menu a, .at-offcanvas a[href^='#'], .at-offcanvas-2-area a[href^='#']")) {
+        setSidebarOpen(false);
+        setHamburgerMenuOpen(false);
+      }
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

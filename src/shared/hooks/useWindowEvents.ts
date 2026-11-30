@@ -27,7 +27,15 @@ export function useScrollPosition() {
 
 export function useScrollToTop() {
   return () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const win = window as unknown as {
+      ScrollSmoother?: { get: () => { scrollTo: (target: number, smooth: boolean) => void } | null };
+    };
+    const smoother = win.ScrollSmoother?.get?.();
+    if (smoother) {
+      smoother.scrollTo(0, true);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 }
 

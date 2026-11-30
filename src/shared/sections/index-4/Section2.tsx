@@ -77,8 +77,8 @@ const SERVICES = [
         type: "card-1",
         background: "/assets/imgs/pages/img-76.webp",
         icon: ICON_STRATEGY,
-        title: "Automations & Integrations",
-        description: "We connect tools, automate workflows, and reduce manual work through smart, scalable automation systems.",
+        title: "Agentic AI & LangGraph",
+        description: "LangGraph state machines, conditional routing, multi-turn memory persistence, autonomous agents, and deterministic JSON schema generation.",
         textWhite: true,
     },
     {
@@ -86,8 +86,8 @@ const SERVICES = [
         img: "/assets/imgs/pages/img-77.webp",
         imgPosition: "bottom",
         icon: ICON_DESIGN,
-        title: "MVP Development",
-        description: "We turn ideas into functional MVPs with clean architecture, fast execution, and product-focused development.",
+        title: "Enterprise RAG & Vector Search",
+        description: "Grounded retrieval pipelines using Pinecone, FAISS, and ChromaDB with overlapping chunking and zero external hallucination defense.",
         textWhite: false,
     },
     {
@@ -95,8 +95,8 @@ const SERVICES = [
         imgTop: "/assets/imgs/pages/img-78.webp",
         imgBottom: "/assets/imgs/pages/img-79.webp",
         icon: ICON_NETWORK,
-        title: "Network Integration",
-        description: "From on-premise to cloud environments, we ensure seamless communication, scalability, and operational stability.",
+        title: "FastAPI & Full-Stack Systems",
+        description: "Async Python FastAPI microservices and Node.js RESTful APIs paired with modern React & Next.js frontend interfaces.",
         textWhite: true,
     },
     {
@@ -105,65 +105,42 @@ const SERVICES = [
         imgPosition: "bottom",
         contentPosition: "top-50",
         icon: ICON_BUILD,
-        title: "Launch & Scale",
-        description: "We help launch, optimize, and scale digital products with performance, reliability, and long-term growth in mind.",
+        title: "AI CRM & Lead Scoring",
+        description: "Intent extraction, gradient boosting classification models for sales prioritization, and automated CRM customer response systems.",
         textWhite: false,
     },
 ];
 
 export default function Section2() {
     return (
-        <div className="bg-neutral-50">
+        <div className="bg-neutral-50" id="skills">
             <section className="sec-2-home-4 portfolio-area pt-80 pb-80 fix">
                 <div className="container">
                     <div className="row pb-60">
                         <div className="col-lg-2 col-md-3">
                             <span className="at-btn common-black bg-transparent mb-10 rounded-0 p-0">
                                 <span className="text-uppercase">
-                                    <span className="text-1">what we offer</span>
-                                    <span className="text-2">what we offer</span>
+                                    <span className="text-1">CORE STACK</span>
+                                    <span className="text-2">CORE STACK</span>
                                 </span>
                                 <i>
                                     {ARROW_SVG}
                                     {ARROW_SVG}
                                 </i>
                             </span>
-                            <div className="pt-40 ps-5 d-none d-md-block">
-                                <img
-                                    src="/assets/imgs/pages/img-gemstone.webp"
-                                    alt="Klarus AI"
-                                    width={78}
-                                    height={110}
-                                    className="portfolio-text"
-                                    style={{ width: "auto", height: "auto" }} loading="lazy" />
-                            </div>
                         </div>
-                        <div className="col-lg-6 col-md-9">
+                        <div className="col-lg-7 col-md-9">
                             <h3 className="reveal-text lh-1">
                                 <RevealText>
-                                    Building AI automations, scalable MVPs, and integrated systems.
+                                    Architecting End-to-End GenAI Systems, RAG Pipelines &amp; Scalable Web Platforms.
                                 </RevealText>
                             </h3>
                         </div>
                         <div className="col-lg-3 col-md-6 ms-auto mt-md-0 mt-4">
-                            <ul className="list-unstyled navigation-section-10">
-                                {AVATARS.map((src, i) => (
-                                    <li key={i}>
-                                        <div className="icon-shape size-60 rounded-2 fix">
-                                            <img
-                                                src={src}
-                                                alt="Klarus AI"
-                                                width={60}
-                                                height={60}
-                                                className="img-cover w-100 h-100" loading="lazy" />
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="d-flex gap-3 pt-30">
+                            <div className="d-flex gap-3 pt-10">
                                 <div>{QUOTE_SVG}</div>
-                                <span className="neutral-900">
-                                    We design intelligent systems that help businesses think, decide, and scale faster.
+                                <span className="neutral-900 fz-font-sm">
+                                    Bridging cutting-edge LLMs with rock-solid software engineering, deterministic JSON schemas, and clean architectures.
                                 </span>
                             </div>
                         </div>

@@ -30,6 +30,23 @@ export default function PortfolioCard3({
     metricLabel,
     tags,
 }: PortfolioCard3Props) {
+    const isExternal = link.startsWith("http");
+
+    const CardLink = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
+        if (isExternal) {
+            return (
+                <a href={link} target="_blank" rel="noreferrer" className={className}>
+                    {children}
+                </a>
+            );
+        }
+        return (
+            <Link to={link} className={className}>
+                {children}
+            </Link>
+        );
+    };
+
     return (
         <div
             className={`card_case__studies-list card_case__studies card_case__studies-list--row ${classList}`.trim()}
@@ -37,14 +54,14 @@ export default function PortfolioCard3({
         >
             <div className="card_case__studies-card card_case__studies-card--overlay">
                 <div className="card_case__studies-visual">
-                    <Link to={link}>
+                    <CardLink>
                         <img
                             src={img}
                             alt={title}
                             width={600}
                             height={400}
                             className="w-100 h-100 img-cover" loading="lazy" />
-                    </Link>
+                    </CardLink>
                     <div className="card_case__studies-metric-overlay">
                         <h4 className="card_case__studies-metric-value mb-0">
                             <OdometerCounter
@@ -57,20 +74,20 @@ export default function PortfolioCard3({
                     </div>
                     <div className="card_case__studies-tags-overlay">
                         {tags.map((tag) => (
-                            <Link key={tag} to="#" className="card_case__studies-tag">
+                            <span key={tag} className="card_case__studies-tag">
                                 {tag}
-                            </Link>
+                            </span>
                         ))}
                     </div>
                 </div>
                 <div className="card_case__studies-footer mt-10">
                     <h5 className="card_case__studies-footer-title">
-                        <Link to={link}>{title}</Link>
+                        <CardLink>{title}</CardLink>
                     </h5>
-                    <Link to={link} className="card_case__studies-link text-white">
-                        <span className="text-white text-nowrap">View case</span>
+                    <CardLink className="card_case__studies-link text-white">
+                        <span className="text-white text-nowrap">{isExternal ? "Repository ↗" : "View case"}</span>
                         {PLUS_ICON}
-                    </Link>
+                    </CardLink>
                 </div>
             </div>
         </div>

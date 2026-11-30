@@ -26,31 +26,33 @@ const PROCESS_CARDS = [
         cardClass: "card-1",
         pillClass: "card__process-pill--1",
         num: "01",
-        title: "Discover & Diagnose",
+        title: "Ingestion & Schema Design",
         description:
-            "We analyze your market, audience, data, and existing performance to uncover real growth opportunities.",
+            "Recursive chunking, semantic overlap, and relational + vector database schema modeling for dependable data flow.",
     },
     {
         cardClass: "card-2",
         pillClass: "card__process-pill--2",
         num: "02",
-        title: "Strategy & Plan",
+        title: "Agent & Pipeline Orchestration",
         description:
-            "We craft data-driven strategies tailored to your goals, ensuring every decision is backed by insights.",
+            "Stateful LangGraph graphs, conditional logic, deterministic system prompts, and async FastAPI microservice integration.",
     },
     {
         cardClass: "card-3",
         pillClass: "card__process-pill--3",
         num: "03",
-        title: "Execute & Optimize",
-        description: "We implement with precision and continuously optimize to maximize impact and ROI.",
+        title: "Grounding & Code Quality",
+        description:
+            "Strict citation constraints to prevent hallucinations, precision-recall tuning, SonarQube quality gates, and structured Pino logging.",
     },
     {
         cardClass: "card-4",
         pillClass: "card__process-pill--4",
         num: "04",
-        title: "Scale & Sustain",
-        description: "We help you scale what works and build sustainable systems for long-term growth.",
+        title: "Full-Stack Deployment",
+        description:
+            "Modern Next.js / React responsive interfaces, secure JWT auth, Docker containerization, and production CI/CD workflows.",
     },
 ];
 
@@ -90,11 +92,11 @@ export default function Section3() {
 
                 <div className="container p-relative z-1">
                     <div className="row align-items-end g-4">
-                        <div className="col-lg-6 col-md-10">
+                        <div className="col-lg-7 col-md-10">
                             <span className="at-btn common-black text-uppercase bg-transparent mb-10 rounded-0 p-0">
                                 <span className="text-uppercase">
-                                    <span className="text-1">HOW WE WORK</span>
-                                    <span className="text-2">HOW WE WORK</span>
+                                    <span className="text-1">ENGINEERING LIFECYCLE</span>
+                                    <span className="text-2">ENGINEERING LIFECYCLE</span>
                                 </span>
                                 <i>
                                     {ARROW_SVG}
@@ -103,7 +105,7 @@ export default function Section3() {
                             </span>
                             <h3 className="reveal-text mb-0">
                                 <RevealText>
-                                    A structured process built for real-world impact
+                                    A deterministic methodology built for speed, zero hallucination &amp; scale
                                 </RevealText>
                             </h3>
                         </div>
@@ -114,15 +116,15 @@ export default function Section3() {
                                 data-fade-from="bottom"
                                 data-ease="bounce"
                             >
-                                <Link className="at-btn-circle" to="/contact-2">
+                                <a className="at-btn-circle" href="#contact">
                                     {ARROW_CIRCLE}
-                                </Link>
-                                <Link className="at-btn z-index-1" to="/contact-2">
-                                    Get a free quote
-                                </Link>
-                                <Link className="at-btn-circle" to="/contact-2">
+                                </a>
+                                <a className="at-btn z-index-1" href="#contact">
+                                    Discuss a Project
+                                </a>
+                                <a className="at-btn-circle" href="#contact">
                                     {ARROW_CIRCLE}
-                                </Link>
+                                </a>
                             </div>
                         </div>
                     </div>

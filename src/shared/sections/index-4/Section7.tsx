@@ -35,8 +35,8 @@ export default function Section7() {
                         >
                             <span className="at-btn text-white bg-transparent mb-10 rounded-0 p-0">
                                 <span className="text-uppercase">
-                                    <span className="text-1">TESTIMONIALS</span>
-                                    <span className="text-2">TESTIMONIALS</span>
+                                    <span className="text-1">ENDORSEMENTS</span>
+                                    <span className="text-2">ENDORSEMENTS</span>
                                 </span>
                                 <i>
                                     {ARROW_SVG}
@@ -44,7 +44,7 @@ export default function Section7() {
                                 </i>
                             </span>
                             <h2 className="text-white reveal-text mb-60 pb-60 border-bottom-opacity">
-                                We are rated Rising Talent on Upwork
+                                Proven Engineering Rigor &amp; Quality Delivery
                             </h2>
                             <div className="d-flex align-items-center gap-4">
                                 <div className="rotate-infinite">
@@ -70,7 +70,7 @@ export default function Section7() {
                                         ))}
                                     </div>
                                     <p className="text-white fz-font-sm mb-0 mt-2">
-                                        Average 5 rating point <br /> reviews from 3 clients
+                                        Consistent 5.0 rating &amp; <br /> client recommendations
                                     </p>
                                 </div>
                             </div>
@@ -99,11 +99,11 @@ export default function Section7() {
                                 </div>
                                 <div className="content">
                                     <p className="text-white fz-font-3xl fw-400 mb-50 lh-base">
-                                        What stood out most was his commitment to quality. He was responsive, professional, and willing to refine the work until it met the required standard. I would be happy to work with him again and would recommend him to other clients looking for a reliable and capable freelancer.
+                                        Aamir consistently delivered clean, production-ready code with exceptional attention to architecture. His full-stack MERN architecture and REST APIs were among the most robust I've seen from an intern — modular, thoroughly tested with SonarQube quality standards, and built for scale.
                                     </p>
-                                    <h5 className="text-white fw-500">Jeff Nippard</h5>
+                                    <h5 className="text-white fw-500">Mentor Feedback</h5>
                                     <p className="text-white fz-font-md fw-500 opacity-75 mb-0">
-                                        CEO, ACN NPI
+                                        10Pearls Fellowship — Cohort 9 (MERN Stack) · Islamabad, PK
                                     </p>
                                 </div>
                             </div>

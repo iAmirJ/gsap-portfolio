@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-// Home 4 Section 1 - Hero (AI & Technology Agency)
+// Home 4 Section 1 - Hero (Aamir Javed — AI & Full-Stack Engineer)
 
 const ARROW_SVG = (
     <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -19,67 +18,24 @@ const TAG_ARROW_SVG = (
     </svg>
 );
 
-const CARDS_IMGS = [
-    "/assets/imgs/pages/img-43-lg.webp",
-    "/assets/imgs/pages/img-74.webp",
-    "/assets/imgs/pages/img-75.webp",
-];
-
 const TAGS = [
-    "AI Automations",
-    "MVP Development",
-    "CRM Integrations",
-    "Workflow Systems",
-    "Cloud & APIs",
+    "RAG Pipelines",
+    "LangGraph & LangChain",
+    "FastAPI & Python",
+    "React.js & Next.js",
+    "Pinecone & FAISS",
+    "PostgreSQL & Docker",
 ];
 const FOOTER_NAV = [
-    { label: "Automations & Integrations", href: "/services-2" },
-    { label: "MVP Development", href: "/services-2" },
-    { label: "Network Integration", href: "/services-2" },
-    { label: "Launch & Scale", href: "/services-2" },
+    { label: "RAG & Vector Search", href: "#skills" },
+    { label: "LangGraph AI Agents", href: "#skills" },
+    { label: "FastAPI & Node Backend", href: "#skills" },
+    { label: "Full-Stack Web Dev", href: "#skills" },
 ];
-
-function AtBtn({
-    href,
-    children,
-    className = "",
-}: {
-    href: string;
-    children: React.ReactNode;
-    className?: string;
-}) {
-    return (
-        <Link to={href} className={`at-btn text-white rounded-0 ${className}`.trim()}>
-            <span>{children}</span>
-            <i>
-                {ARROW_SVG}
-                {ARROW_SVG}
-            </i>
-        </Link>
-    );
-}
-
-function AtBtnBorder({ href, label }: { href: string; label: string }) {
-    return (
-        <Link
-            to={href}
-            className="at-btn at-btn-border-white ps-2 pt-20 pb-20 pe-2 text-white bg-transparent rounded-0 border-bottom-0 border-start-0 border-end-0 w-100"
-        >
-            <span>
-                <span className="text-1">{label}</span>
-                <span className="text-2">{label}</span>
-            </span>
-            <i>
-                {ARROW_SVG}
-                {ARROW_SVG}
-            </i>
-        </Link>
-    );
-}
 
 export default function Section1() {
     return (
-        <div className="bg-neutral-50">
+        <div className="bg-neutral-50" id="about">
             <div className="container-2200 sec-1-home-4-wrap p-relative z-0 pt-85">
                 <div
                     className="sec-1-home-4 bg-linear-opacity p-relative bg-cover mt-20 rounded-5 mx-lg-3 mx-2"
@@ -88,61 +44,114 @@ export default function Section1() {
                     <div className="container p-relative z-index-1">
                         <div className="row align-items-start">
                             <div className="col-12">
-                                <span className="sec-1-home-4__tagline d-inline-block mb-30">
-                                    [AI Automations and MVP Development]
+                                <span className="sec-1-home-4__tagline d-inline-block mb-30 text-uppercase letter-spacing-1">
+                                    [ AI / ML &bull; GenAI & LLMs &bull; Full-Stack Software Engineer ]
                                 </span>
                             </div>
-                            <div className="col-xxl-5 col-lg-5 mb-5 mb-lg-0 pe-xxl-5">
-                                <h4 className="sec-1-home-4__headline fw-600 text-white mb-4 mb-md-5 lh-1">
-                                    We build AI automations, MVPs, and scalable systems that help businesses operate faster and grow smarter.
-                                </h4>
+                            <div className="col-xxl-6 col-lg-6 mb-5 mb-lg-0 pe-xxl-5">
+                                <h2 className="sec-1-home-4__headline fw-700 text-white mb-3 mb-md-4 lh-sm fz-44">
+                                    Building Production RAG Pipelines, Autonomous AI Agents &amp; Scalable Web Architectures.
+                                </h2>
+                                <p className="text-white-50 fz-18 mb-4 mb-md-5 lh-base">
+                                    Hi, I&apos;m <strong>Aamir Javed</strong>. I engineer intelligent systems combining LangChain, LangGraph, FastAPI, and modern full-stack platforms (Next.js, Node.js, PostgreSQL). Dedicated to deterministic outputs, zero hallucination, and clean, scalable code.
+                                </p>
                                 <div className="sec-1-home-4__btns d-flex flex-wrap gap-3">
-                                    <AtBtn href="/services-2">
-                                        <span className="text-1">EXPLORE SERVICES</span>
-                                        <span className="text-2">EXPLORE SERVICES</span>
-                                    </AtBtn>
-                                    <AtBtn href="/portfolio-3">
-                                        <span className="text-1">VIEW CASE STUDIES</span>
-                                        <span className="text-2">VIEW CASE STUDIES</span>
-                                    </AtBtn>
+                                    <a href="#projects" className="at-btn text-white rounded-0">
+                                        <span>
+                                            <span className="text-1">FEATURED REPOSITORIES</span>
+                                            <span className="text-2">FEATURED REPOSITORIES</span>
+                                        </span>
+                                        <i>
+                                            {ARROW_SVG}
+                                            {ARROW_SVG}
+                                        </i>
+                                    </a>
+                                    <a
+                                        href="https://github.com/iAmirJ"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="at-btn at-btn-border-white text-white bg-transparent rounded-0"
+                                    >
+                                        <span>
+                                            <span className="text-1">GITHUB PROFILE ↗</span>
+                                            <span className="text-2">GITHUB PROFILE ↗</span>
+                                        </span>
+                                        <i>
+                                            {ARROW_SVG}
+                                            {ARROW_SVG}
+                                        </i>
+                                    </a>
+                                    <a
+                                        href="https://linkedin.com/in/iAmirJ"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="at-btn at-btn-border-white text-white bg-transparent rounded-0"
+                                    >
+                                        <span>
+                                            <span className="text-1">LINKEDIN ↗</span>
+                                            <span className="text-2">LINKEDIN ↗</span>
+                                        </span>
+                                        <i>
+                                            {ARROW_SVG}
+                                            {ARROW_SVG}
+                                        </i>
+                                    </a>
                                 </div>
                             </div>
-                            <div className="col-xxl-4 col-lg-6 col-md-10 ms-lg-auto mt-lg-0 mt-4">
-                                <div className="sec-1-home-4__cards d-flex gap-3 mb-4">
-                                    {CARDS_IMGS.map((src, i) => (
-                                        <div key={i} className="sec-1-home-4__card rounded-3 overflow-hidden">
-                                            <img
-                                                src={src}
-                                                alt="Klarus AI"
-                                                width={280}
-                                                height={200}
-                                                className="img-cover w-100 h-100" loading="lazy" />
+                            <div className="col-xxl-4 col-lg-5 col-md-10 ms-lg-auto mt-lg-0 mt-4">
+                                <div className="p-4 rounded-4 bg-white-10 border border-white-15 backdrop-blur-sm text-white mb-4">
+                                    <div className="d-flex align-items-center gap-3 mb-3">
+                                        <div className="d-inline-flex align-items-center justify-content-center bg-white text-dark rounded-circle fw-bold" style={{ width: 44, height: 44 }}>
+                                            AJ
                                         </div>
-                                    ))}
+                                        <div>
+                                            <h6 className="text-white mb-0 fw-700">Aamir Javed</h6>
+                                            <span className="fz-font-xs text-white-50">Islamabad, PK &bull; BS Software Engineering</span>
+                                        </div>
+                                    </div>
+                                    <p className="fz-font-sm text-white-75 mb-3">
+                                        &ldquo;Engineered full-stack applications and AI automation pipelines across Digxal, 10Pearls, and Kodelix — specializing in MERN/Next.js architectures, LangGraph agents, and production RAG systems.&rdquo;
+                                    </p>
+                                    <div className="d-flex align-items-center justify-content-between pt-2 border-top border-white-15">
+                                        <span className="fz-font-xs text-white-50">Primary Stack</span>
+                                        <span className="fz-font-xs text-warning fw-600">LangGraph &bull; FastAPI &bull; Next.js</span>
+                                    </div>
                                 </div>
-                                <div className="sec-1-home-4__tags d-flex flex-wrap gap-3 mt-40">
+                                <div className="sec-1-home-4__tags d-flex flex-wrap gap-2 mt-30">
                                     {TAGS.map((tag, i) => (
-                                        <Link key={i} to="#" className="sec-1-home-4__tag">
+                                        <span key={i} className="sec-1-home-4__tag cursor-pointer">
                                             {tag}
                                             {TAG_ARROW_SVG}
-                                        </Link>
+                                        </span>
                                     ))}
                                 </div>
                             </div>
                         </div>
 
                         <div className="sec-1-home-4__footer pt-60 pt-lg-8 mt-5 mt-lg-8">
-                            <h2 className="sec-1-home-4__brand fz-200 text-white mb-4 text-scale-anim">
-                                Klarus AI
+                            <h2 className="sec-1-home-4__brand fz-200 text-white mb-4 text-scale-anim text-nowrap">
+                                AAMIR JAVED
                                 <span className="sec-1-home-4__brand-suffix">
-                                    <sup>®</sup>
+                                    <sup>AI</sup>
                                 </span>
                             </h2>
                             <div className="container p-relative z-index-2">
                                 <div className="row">
                                     {FOOTER_NAV.map((item, i) => (
                                         <div key={i} className="col-lg-3 col-md-6 col-12 text-center">
-                                            <AtBtnBorder href={item.href} label={item.label} />
+                                            <a
+                                                href={item.href}
+                                                className="at-btn at-btn-border-white ps-2 pt-20 pb-20 pe-2 text-white bg-transparent rounded-0 border-bottom-0 border-start-0 border-end-0 w-100"
+                                            >
+                                                <span>
+                                                    <span className="text-1">{item.label}</span>
+                                                    <span className="text-2">{item.label}</span>
+                                                </span>
+                                                <i>
+                                                    {ARROW_SVG}
+                                                    {ARROW_SVG}
+                                                </i>
+                                            </a>
                                         </div>
                                     ))}
                                 </div>

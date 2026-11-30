@@ -8,6 +8,9 @@ type ScrollSmootherInstance = {
     config?: { speed?: unknown; lag?: unknown; effectsPadding?: number; refresh?: boolean },
   ) => unknown;
   refresh?: (safe?: boolean) => void;
+  scrollTo?: (target: string | number | Element, smooth?: boolean, position?: string) => void;
+  scrollTop?: (value?: number) => number;
+  max?: () => number;
 };
 type TimelineInstance = { kill?: () => void };
 
@@ -28,6 +31,7 @@ export default function SmoothScrollEffect() {
   useEffect(() => {
     let mounted = true;
     let resizeHandler: (() => void) | null = null;
+    let anchorClickHandler: ((e: MouseEvent) => void) | null = null;
 
     const init = async () => {
       const gsap = (await import("gsap")).default;
@@ -61,15 +65,20 @@ export default function SmoothScrollEffect() {
 
       if (!mounted) return;
 
+      // Force auto scroll behavior on html and body so CSS doesn't fight ScrollSmoother
+      document.documentElement.style.scrollBehavior = "auto";
+      document.body.style.scrollBehavior = "auto";
+
       // ScrollSmoother — let any plugin error surface in console for diagnostics.
       if (smoothWrapper && smoothContent) {
         const ScrollSmootherMod = await import("gsap/ScrollSmoother");
         const ScrollSmoother = ScrollSmootherMod.default as unknown as {
           create: (opts: object) => ScrollSmootherInstance;
+          get: () => ScrollSmootherInstance | null;
         };
         gsap.registerPlugin(ScrollSmoother as never);
         if (!mounted) return;
-        scrollSmootherRef.current = ScrollSmoother.create({
+        const smoother = ScrollSmoother.create({
           wrapper: smoothWrapper,
           content: smoothContent,
           smooth: 1.35,
@@ -77,6 +86,50 @@ export default function SmoothScrollEffect() {
           smoothTouch: 0.15,
           ignoreMobileResize: true,
         });
+        scrollSmootherRef.current = smoother;
+
+        // Expose on window for useScrollToTop and external callers
+        (window as unknown as { ScrollSmoother?: typeof ScrollSmoother }).ScrollSmoother = ScrollSmoother;
+      }
+
+      // Smooth scroll anchor link interceptor — prevents browser native jump
+      // which causes desync and huge white space past footer
+      const handleAnchorClick = (e: MouseEvent) => {
+        const target = (e.target as Element | null)?.closest('a[href^="#"]');
+        if (!target) return;
+        const href = target.getAttribute("href");
+        if (!href || href === "#") return;
+        const targetEl = document.querySelector(href);
+        if (!targetEl) return;
+
+        e.preventDefault();
+        const smoother = scrollSmootherRef.current;
+        if (smoother?.scrollTo) {
+          smoother.scrollTo(targetEl, true, "top top");
+        } else {
+          targetEl.scrollIntoView({ behavior: "smooth" });
+        }
+
+        try {
+          window.history.pushState(null, "", href);
+        } catch {
+          // ignore
+        }
+      };
+
+      document.addEventListener("click", handleAnchorClick);
+      anchorClickHandler = handleAnchorClick;
+
+      // Handle direct hash navigation on initial load (e.g. localhost:5173/#contact)
+      if (window.location.hash) {
+        const initialTarget = document.querySelector(window.location.hash);
+        if (initialTarget) {
+          setTimeout(() => {
+            if (scrollSmootherRef.current?.scrollTo) {
+              scrollSmootherRef.current.scrollTo(initialTarget, true, "top top");
+            }
+          }, 400);
+        }
       }
 
       if (!mounted) return;
@@ -105,6 +158,7 @@ export default function SmoothScrollEffect() {
     return () => {
       mounted = false;
       if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+      if (anchorClickHandler) document.removeEventListener("click", anchorClickHandler);
       resizeObserverRef.current?.disconnect();
       resizeObserverRef.current = null;
       footerTimelineRef.current?.kill?.();

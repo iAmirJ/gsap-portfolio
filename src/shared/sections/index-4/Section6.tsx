@@ -1,4 +1,3 @@
-import TeamCard2 from "@/shared/cards/TeamCard2";
 import OdometerCounter from "@/shared/elements/OdometerCounter";
 
 const ARROW_SVG = (
@@ -10,43 +9,55 @@ const ARROW_SVG = (
     </svg>
 );
 
-const TEAM_MEMBERS = [
+const EXPERIENCES = [
     {
-        classList: "col-xxl-4 col-lg-6 col-12",
-        link: "/team-details",
-        img: "/assets/imgs/pages/img-94.webp",
-        name: "Alex Morgan",
-        delay: ".2",
-        position: "Creative Director",
+        role: "Full Stack AI Engineer",
+        company: "Digxal",
+        period: "Aug 2026 – Present",
+        location: "Islamabad, PK",
+        points: [
+            "Engineered full-stack engineering projects utilizing Next.js websites and Node.js backend services, delivering scalable web platforms and robust APIs.",
+            "Integrated AI and LLM-powered automation into the Jashn.pk CRM system to automatically reply to customer inquiries and streamline lead workflows.",
+            "Designed and maintained backend REST APIs and full-stack dashboard modules to connect automated AI agent responses with live customer channels.",
+        ],
+        tags: ["Next.js", "Node.js", "Python", "FastAPI", "CRM Automation", "REST APIs"],
     },
     {
-        classList: "col-xxl-4 col-lg-6 col-12",
-        link: "/team-details",
-        img: "/assets/imgs/pages/img-95.webp",
-        name: "Alex Morgan",
-        delay: ".5",
-        position: "Data & Analytics Lead",
+        role: "MERN Stack Intern",
+        company: "10Pearls",
+        period: "May 2026 – Jul 2026",
+        location: "Islamabad, PK",
+        points: [
+            "Engineered an end-to-end full-stack Notes web application from scratch using Node.js and React.js, designing the UI, PostgreSQL database architecture, and REST APIs.",
+            "Integrated automated testing, structured error handling, Pino server-side logging, and SonarQube continuous code inspection.",
+            "Implemented secure state management, client-side routing, and responsive layouts using Node.js, Git, and production-level workflows.",
+        ],
+        tags: ["React.js", "Node.js", "Express.js", "PostgreSQL", "SonarQube", "Pino Logging"],
     },
     {
-        classList: "col-xxl-4 col-lg-6 col-12",
-        link: "/team-details",
-        img: "/assets/imgs/pages/img-96.webp",
-        name: "Alex Morgan",
-        delay: ".8",
-        position: "Technology Architect",
+        role: "AI Engineer Intern",
+        company: "Kodelix (Freelance Team)",
+        period: "Jan 2026 – Apr 2026",
+        location: "Remote",
+        points: [
+            "Built and orchestrated multi-step LLM agent workflows with LangChain and LangGraph, using conditional routing and state management to automate complex pipelines.",
+            "Applied agentic workflows and AI coding assistants to rapidly prototype and validate AI-generated outputs, shortening iteration cycles.",
+            "Designed and implemented backend REST APIs in Python and FastAPI to expose AI-driven agent capabilities to downstream applications.",
+        ],
+        tags: ["Python", "FastAPI", "LangChain", "LangGraph", "RAG Pipelines", "Vector Search"],
     },
 ];
 
 export default function Section6() {
     return (
-        <section className="sec-6-home-4 pt-120 pb-120 bg-neutral-50">
+        <section className="sec-6-home-4 pt-120 pb-120 bg-neutral-50" id="experience">
             <div className="container">
-                <div className="row pb-60">
-                    <div className="col-xxl-1 col-lg-2 col-md-3">
+                <div className="row pb-60 align-items-end">
+                    <div className="col-xxl-2 col-lg-3 col-md-3">
                         <span className="at-btn common-black bg-transparent mb-10 rounded-0 p-0">
                             <span className="text-uppercase">
-                                <span className="text-1">Our Team</span>
-                                <span className="text-2">Our Team</span>
+                                <span className="text-1">Work History</span>
+                                <span className="text-2">Work History</span>
                             </span>
                             <i>
                                 {ARROW_SVG}
@@ -54,31 +65,52 @@ export default function Section6() {
                             </i>
                         </span>
                     </div>
-                    <div className="col-lg-7 col-md-7">
-                        <h3 className="reveal-text">
-                            Meet our dedicated <br /> and skilled team
+                    <div className="col-lg-7 col-md-6">
+                        <h3 className="reveal-text mb-0">
+                            Professional Experience &amp; Industry Track Record
                         </h3>
                     </div>
-                    <div className="col-lg-3 col-md-5 ms-auto text-center">
+                    <div className="col-lg-3 col-md-3 ms-auto text-md-end text-start mt-3 mt-md-0">
                         <h1 className="fz-ds-1 fw-500 mb-0 lh-1">
-                            <OdometerCounter count={190} suffix="+" />
+                            <OdometerCounter count={3} suffix="+" />
                         </h1>
-                        <h6 className="fw-500 mb-0">
-                            Projects have been <br /> completed.
+                        <h6 className="fw-500 mb-0 text-muted">
+                            Engineering Roles &amp; Fellowships
                         </h6>
                     </div>
                 </div>
+
                 <div className="row g-4">
-                    {TEAM_MEMBERS.map((member) => (
-                        <TeamCard2
-                            key={member.img}
-                            classList={member.classList}
-                            link={member.link}
-                            img={member.img}
-                            name={member.name}
-                            delay={member.delay}
-                            position={member.position}
-                        />
+                    {EXPERIENCES.map((exp, index) => (
+                        <div key={index} className="col-lg-4 col-md-6 col-12">
+                            <div className="p-4 p-lg-5 rounded-4 bg-white border border-100 h-100 d-flex flex-column justify-content-between shadow-sm">
+                                <div>
+                                    <div className="d-flex align-items-center justify-content-between mb-3">
+                                        <span className="badge bg-neutral-900 text-white px-3 py-2 rounded-pill fz-font-xs">
+                                            {exp.period}
+                                        </span>
+                                        <span className="fz-font-xs text-muted fw-600">{exp.location}</span>
+                                    </div>
+                                    <h5 className="fw-700 text-dark mb-1">{exp.role}</h5>
+                                    <h6 className="text-primary fw-600 mb-3">{exp.company}</h6>
+                                    <ul className="list-unstyled ps-0 mb-4">
+                                        {exp.points.map((pt, pIdx) => (
+                                            <li key={pIdx} className="d-flex align-items-start gap-2 mb-2 fz-font-sm text-secondary">
+                                                <span className="text-dark fw-bold">&bull;</span>
+                                                <span>{pt}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div className="d-flex flex-wrap gap-1 pt-3 border-top border-100">
+                                    {exp.tags.map((t) => (
+                                        <span key={t} className="badge bg-neutral-100 text-dark fz-font-xs fw-500">
+                                            {t}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
                     ))}
                 </div>
             </div>

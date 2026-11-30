@@ -23,6 +23,7 @@ import Home1Page from "@/pages/Home1Page";
 import Home2Page from "@/pages/Home2Page";
 import Home3Page from "@/pages/Home3Page";
 import Home4Page from "@/pages/Home4Page";
+import ProjectDetailsPage from "@/portfolio/ProjectDetailsPage";
 import Home5Page from "@/pages/Home5Page";
 import Home6Page from "@/pages/Home6Page";
 import Home7Page from "@/pages/Home7Page";
@@ -63,8 +64,12 @@ import NotFoundPage from "@/pages/NotFoundPage";
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Home4Page />} />
+      <Route path="/index-4" element={<Home4Page />} />
+      <Route path="/index-4-dark" element={<Home4Page />} />
+      <Route path="/projects/:id" element={<ProjectDetailsPage />} />
       <Route element={<MainLayout headerStyle={1} footerStyle={1} />}>
-        <Route path="/" element={<Home16Page />} />
+        <Route path="/index-16" element={<Home16Page />} />
         <Route path="/index-dark" element={<Home16Page />} />
       </Route>
       <Route element={<MainLayout headerStyle={1} footerStyle={1} noFooter />}>
@@ -124,10 +129,6 @@ export default function App() {
       <Route element={<MainLayout headerStyle={3} footerStyle={3} />}>
         <Route path="/index-3" element={<Home3Page />} />
         <Route path="/index-3-dark" element={<Home3Page />} />
-      </Route>
-      <Route element={<MainLayout headerStyle={4} footerStyle={4} />}>
-        <Route path="/index-4" element={<Home4Page />} />
-        <Route path="/index-4-dark" element={<Home4Page />} />
       </Route>
       <Route element={<MainLayout headerStyle={5} footerStyle={5} />}>
         <Route path="/index-5" element={<Home5Page />} />

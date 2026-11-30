@@ -20,41 +20,34 @@ const SOCIAL_ARROW = (
 );
 
 const SOCIAL_LINKS = [
-    { label: "Twitter", href: "#" },
-    { label: "Facebook", href: "#" },
-    { label: "Instagram", href: "#" },
-    { label: "Linkedin", href: "#" },
-    { label: "Behance", href: "#" },
-    { label: "Dribbble", href: "#" },
+    { label: "GitHub", href: "https://github.com/iAmirJ" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/iAmirJ" },
+    { label: "Portfolio", href: "https://iamirj.vercel.app" },
 ];
 
-const QUICK_LINKS_1 = [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about-1" },
-    { label: "Works", href: "/portfolio-1" },
-    { label: "Blog", href: "/archive-1" },
-    { label: "Contact", href: "/contact-1" },
-];
-
-const QUICK_LINKS_2 = [
-    { label: "Shop", href: "/product-archive" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "Cart", href: "/product-cart" },
-    { label: "Checkout", href: "/product-checkout" },
+const QUICK_LINKS = [
+    { label: "About Me", href: "#skills" },
+    { label: "Core Skills", href: "#skills" },
+    { label: "Engineering Workflow", href: "#process" },
+    { label: "Featured Projects", href: "#projects" },
+    { label: "Experience", href: "#experience" },
+    { label: "Certifications", href: "#certifications" },
+    { label: "Get in Touch", href: "#contact" },
 ];
 
 const FOOTER_SERVICES = [
-    "Web Development",
-    "Motion Graphics",
-    "Brand Strategy",
-    "Product Design",
+    "RAG Pipelines",
+    "LangGraph Agents",
+    "FastAPI & Node Backend",
+    "React & Next.js",
+    "Vector Search",
 ];
 
 function FooterServiceBtn({ label }: { label: string }) {
     return (
-        <Link
-            to="#"
-            className="at-btn at-btn-border-white border-0 ps-2 pe-2 py-0 common-white opacity-50 bg-transparent rounded-0"
+        <a
+            href="#skills"
+            className="at-btn at-btn-border-white border-0 ps-2 pe-2 py-0 common-white opacity-75 bg-transparent rounded-0 text-decoration-none"
         >
             <span>
                 <span className="text-1">{label}</span>
@@ -64,7 +57,7 @@ function FooterServiceBtn({ label }: { label: string }) {
                 {ARROW_SVG}
                 {ARROW_SVG}
             </i>
-        </Link>
+        </a>
     );
 }
 
@@ -76,80 +69,74 @@ export default function Footer4() {
                     <div className="row g-md-5 g-4 pb-45 mb-40">
                         <div className="col-12 text-center">
                             <h2 className="footer-4-connect-title fw-900 fz-200 text-white mb-0 text-scale-anim text-center text-nowrap">
-                                Klarus AI Solutions
-                                <sup className="fz-80 fw-400">®</sup>
+                                AAMIR JAVED
+                                <sup className="fz-80 fw-400">AI</sup>
                             </h2>
                         </div>
                         <div className="col-lg-5 col-md-6 d-flex flex-column justify-content-between gap-lg-5 gap-4">
-                            <h4 className="text-white mb-5 fw-medium text-decoration-underline">
-                                <a href="mailto:info@klarus.io">info@klarus.io</a>
+                            <h4 className="text-white mb-4 fw-medium text-decoration-underline">
+                                <a href="mailto:amirjaved1925@gmail.com" className="text-white text-decoration-none">
+                                    amirjaved1925@gmail.com
+                                </a>
                             </h4>
                             <div className="d-flex flex-wrap gap-lg-5 gap-4">
                                 <div className="d-flex flex-column">
-                                    <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-3">
-                                        base on
+                                    <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-2">
+                                        Location
                                     </span>
                                     <h6 className="text-white mb-2">
-                                        <Link to="#" className="text-white text-decoration-none">
-                                            245 Fifth Avenue, Suite 1800 <br className="d-block" />
-                                            New York, NY 10016, USA
-                                        </Link>
+                                        Islamabad, Pakistan <br className="d-block" />
+                                        (Open to Relocate / Remote)
                                     </h6>
                                 </div>
                                 <div className="d-flex flex-column">
-                                    <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-3">
-                                        Tel
+                                    <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-2">
+                                        Phone / WhatsApp
                                     </span>
                                     <h6 className="text-white mb-2">
-                                        <Link to="tel:+2125557398" className="text-white text-decoration-none">
-                                            +212 - 555-7398
-                                        </Link>
-                                    </h6>
-                                    <h6 className="text-white mb-2">
-                                        <Link to="tel:+2126667399" className="text-white text-decoration-none">
-                                            +212 - 666-7399
-                                        </Link>
+                                        <a href="tel:+923051925331" className="text-white text-decoration-none">
+                                            +92 305 1925331
+                                        </a>
                                     </h6>
                                 </div>
                             </div>
                         </div>
-                        <div className="col-lg-4 col-md-6 align-self-end">
+                        <div className="col-lg-3 col-md-6 align-self-end">
                             <div className="at-footer-widget at-footer-link mb-2">
                                 <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-3">
-                                    follow us
+                                    Online Profiles
                                 </span>
                                 <div className="at-hero-social">
                                     {SOCIAL_LINKS.map((item) => (
-                                        <Link key={item.label} to={item.href}>
+                                        <a
+                                            key={item.label}
+                                            href={item.href}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-white text-decoration-none"
+                                        >
                                             {item.label}
                                             {SOCIAL_ARROW}
-                                        </Link>
+                                        </a>
                                     ))}
                                 </div>
                             </div>
                         </div>
-                        <div className="col-lg-3 col-md-6 d-flex flex-column justify-content-between">
-                            <div className="at-footer-widget alt-footer-link-item-wrap row">
+                        <div className="col-lg-4 col-md-6 d-flex flex-column justify-content-between">
+                            <div className="at-footer-widget alt-footer-link-item-wrap">
                                 <span className="d-block fz-font-label neutral-0 opacity-50 text-uppercase mb-3">
-                                    QUICK LINKS
+                                    Navigation
                                 </span>
-                                <div className="alt-footer-link-item col-6">
-                                    <ul>
-                                        {QUICK_LINKS_1.map((item) => (
-                                            <li key={item.label} className="mb-15">
-                                                <Link to={item.href}>{item.label}</Link>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                <div className="alt-footer-link-item col-6">
-                                    <ul>
-                                        {QUICK_LINKS_2.map((item) => (
-                                            <li key={item.label} className={item.label === "Checkout" ? "" : "mb-15"}>
-                                                <Link to={item.href}>{item.label}</Link>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                <div className="d-flex flex-wrap gap-3">
+                                    {QUICK_LINKS.map((item) => (
+                                        <a
+                                            key={item.label}
+                                            href={item.href}
+                                            className="badge bg-white-10 text-white text-decoration-none px-3 py-2 rounded-2 fz-font-xs fw-500"
+                                        >
+                                            {item.label}
+                                        </a>
+                                    ))}
                                 </div>
                             </div>
                         </div>
@@ -157,13 +144,13 @@ export default function Footer4() {
 
                     <div className="at-footer-copyright-area at-about-border pt-40 pb-40">
                         <div className="row align-items-center g-3">
-                            <div className="col-xl-2 col-lg-5">
+                            <div className="col-xl-3 col-lg-4">
                                 <div className="at-footer-copyright-wrap text">
-                                    <span className="at-footer-copyright">Klarus AI © 2026</span>
+                                    <span className="at-footer-copyright">Aamir Javed &copy; 2026</span>
                                 </div>
                             </div>
-                            <div className="col-xl-7 col-lg-7">
-                                <ul className="d-flex flex-wrap gap-lg-4 gap-3 ps-3">
+                            <div className="col-xl-6 col-lg-5">
+                                <ul className="d-flex flex-wrap gap-lg-4 gap-2 ps-0 mb-0 list-unstyled">
                                     {FOOTER_SERVICES.map((label) => (
                                         <li key={label}>
                                             <FooterServiceBtn label={label} />
@@ -171,9 +158,9 @@ export default function Footer4() {
                                     ))}
                                 </ul>
                             </div>
-                            <div className="col-xl-3">
+                            <div className="col-xl-3 col-lg-3">
                                 <div className="at-footer-copyright-wrap text-lg-end">
-                                    <span className="at-footer-copyright">[ Since 2012 ]</span>
+                                    <span className="at-footer-copyright">[ AI &bull; Full-Stack Software Engineer ]</span>
                                 </div>
                             </div>
                         </div>

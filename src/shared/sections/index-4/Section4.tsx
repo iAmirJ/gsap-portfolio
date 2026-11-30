@@ -50,61 +50,90 @@ const DIAMOND_ICON = (
 );
 
 const FEATURED_TAGS = [
-    "AI Application",
-    "Data Pipelines",
-    "Enterprise Systems",
-    "Experimental",
+    "React.js",
+    "Python",
+    "FastAPI",
+    "RAG",
+    "LLM APIs",
+    "Vector DB",
 ];
 
 const PORTFOLIO_CARDS = [
     {
         classList: "col-lg-6",
-        link: "#",
+        link: "https://github.com/iAmirJ/mgc-sales-assistant",
         img: "/assets/imgs/pages/img-87.webp",
-        title: "Smart Automation",
+        title: "MGC Sales Assistant & Lead Scoring",
+        category: "Conversational AI & Lead Scoring",
         metricPrefix: "+",
-        metricValue: "30",
-        metricLabel: "Operational Speed",
-        tags: ["AI Models", "Deployment", "Scalability", "Engineering"],
+        metricValue: "35",
+        metricLabel: "Lead Scoring Precision",
+        tags: ["Python", "Scikit-Learn", "PostgreSQL", "RAG", "Streamlit"],
     },
     {
         classList: "col-lg-6",
-        link: "#",
+        link: "https://jashn.pk/",
         img: "/assets/imgs/pages/img-88.webp",
-        title: "Data Intelligence",
+        title: "Jashn.pk Event Planning & CRM",
+        category: "Full-Stack Web Platform",
+        metricPrefix: "+",
+        metricValue: "50",
+        metricLabel: "CRM Automation",
+        tags: ["Next.js", "JavaScript", "REST APIs", "Vercel", "CRM"],
+    },
+    {
+        classList: "col-lg-6",
+        link: "https://github.com/iAmirJ/eco-csr-agent",
+        img: "/assets/imgs/pages/img-76.webp",
+        title: "Eco-CSR Agent (Autonomous Consultant)",
+        category: "Agentic AI & Stateful Memory",
+        metricPrefix: "+",
+        metricValue: "100",
+        metricLabel: "State Persistence",
+        tags: ["LangGraph", "LangChain", "Pinecone", "Gemini", "FastAPI"],
+    },
+    {
+        classList: "col-lg-6",
+        link: "https://github.com/iAmirJ/Enterprise-book-analyzer-RAG",
+        img: "/assets/imgs/pages/img-77.webp",
+        title: "Enterprise Book Analyzer RAG",
+        category: "Document Intelligence & Vector Search",
         metricPrefix: "-",
-        metricValue: "20",
-        metricLabel: "Planning Risk",
-        tags: ["Decision Systems", "Analytics", "Systems", "Engineering"],
+        metricValue: "100",
+        metricLabel: "Zero Hallucinations",
+        tags: ["Python", "LangChain", "FAISS", "Embeddings", "FastAPI"],
     },
 ];
 
-type Brand = { src: string; width: number; height: number };
-
-const BRANDS: Brand[] = [
-    { src: "/assets/imgs/template/logo/1.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/2.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/3.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/4.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/5.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/6.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/7.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/8.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/9.png", width: 120, height: 40 },
-    { src: "/assets/imgs/template/logo/10.png", width: 120, height: 40 },
+const TECH_STACK_ITEMS = [
+    "Python",
+    "TypeScript",
+    "JavaScript",
+    "FastAPI",
+    "LangChain",
+    "LangGraph",
+    "React.js",
+    "Next.js",
+    "Node.js",
+    "PostgreSQL",
+    "MongoDB",
+    "Pinecone",
+    "FAISS",
+    "Docker",
+    "Git / GitHub",
 ];
 
 export default function Section4() {
     return (
-        <div className="container-2200 bg-neutral-50 pt-30">
+        <div className="container-2200 bg-neutral-50 pt-30" id="projects">
             <section className="sec-4-home-4 pt-100 pb-100 rounded-5 mx-lg-3 mx-2 fix p-relative bg-neutral-0 border-100">
                 <div className="container">
                     <div className="row align-items-end g-4">
-                        <div className="col-xxl-6 col-lg-6">
+                        <div className="col-xxl-7 col-lg-7">
                             <span className="at-btn common-black text-uppercase bg-transparent mb-10 rounded-0 p-0">
                                 <span className="text-uppercase">
-                                    <span className="text-1">CASE STUDIES</span>
-                                    <span className="text-2">CASE STUDIES</span>
+                                    <span className="text-1">FEATURED REPOSITORIES</span>
+                                    <span className="text-2">FEATURED REPOSITORIES</span>
                                 </span>
                                 <i>
                                     {ARROW_SVG}
@@ -112,7 +141,7 @@ export default function Section4() {
                                 </i>
                             </span>
                             <h3 className="reveal-text mb-0">
-                                <RevealText>Real-world AI solutions with measurable impact</RevealText>
+                                <RevealText>Production-Ready AI Systems, RAG Pipelines &amp; Full-Stack Applications</RevealText>
                             </h3>
                         </div>
                         <div className="col-lg-3 ms-auto d-flex justify-content-lg-end">
@@ -122,15 +151,15 @@ export default function Section4() {
                                 data-fade-from="bottom"
                                 data-ease="bounce"
                             >
-                                <Link className="at-btn-circle" to="/portfolio-3">
+                                <a className="at-btn-circle" href="https://github.com/iAmirJ" target="_blank" rel="noreferrer">
                                     {ARROW_CIRCLE}
-                                </Link>
-                                <Link className="at-btn z-index-1" to="/portfolio-3">
-                                    View All Projects
-                                </Link>
-                                <Link className="at-btn-circle" to="/portfolio-3">
+                                </a>
+                                <a className="at-btn z-index-1" href="https://github.com/iAmirJ" target="_blank" rel="noreferrer">
+                                    All Repositories ↗
+                                </a>
+                                <a className="at-btn-circle" href="https://github.com/iAmirJ" target="_blank" rel="noreferrer">
                                     {ARROW_CIRCLE}
-                                </Link>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -142,69 +171,63 @@ export default function Section4() {
                             <div className="card_case__studies-list">
                                 <div className="card_case__studies-card">
                                     <div className="card_case__studies-left">
-                                        <span className="card_case__studies-featured-tag">Featured case</span>
+                                        <span className="card_case__studies-featured-tag">Featured Project &bull; FYP</span>
                                         <h4 className="card_case__studies-title">
-                                            <Link to="#">
-                                                AI-Driven Demand <br /> Forecasting System
-                                            </Link>
+                                            <a href="https://github.com/iAmirJ/VideoContentExtractor" target="_blank" rel="noreferrer">
+                                                VidioMind — Dynamic AI Video Platform
+                                            </a>
                                         </h4>
                                         <p className="card_case__studies-desc">
-                                            We built an intelligent forecasting platform that helps enterprises
-                                            predict demand, optimize inventory, and reduce operational risk using
-                                            real-time data and machine learning models.
+                                            A content extraction engine that ingests video sources, processes multi-modal transcripts, and feeds contextual data into LLM pipelines for automatic assessment generation, structured summaries, and Q&amp;A datasets. Built with FastAPI microservices and React dynamic components.
                                         </p>
                                         <div className="card_case__studies-metrics">
                                             <div className="card_case__studies-metric">
                                                 <h4 className="card_case__studies-metric-value mb-0">
-                                                    <OdometerCounter count={72} prefix="+" suffix="%" />
+                                                    <OdometerCounter count={85} prefix="+" suffix="%" />
                                                 </h4>
                                                 <span className="card_case__studies-metric-label">
-                                                    Planning Efficiency
+                                                    Transcript Pipeline Speed
                                                 </span>
                                             </div>
                                             <div className="card_case__studies-metric-divider" />
                                             <div className="card_case__studies-metric">
                                                 <h4 className="card_case__studies-metric-value mb-0">
-                                                    <OdometerCounter count={18} prefix="-" suffix="%" />
+                                                    <OdometerCounter count={60} prefix="-" suffix="%" />
                                                 </h4>
                                                 <span className="card_case__studies-metric-label">
-                                                    Inventory Cost
+                                                    Manual Note Effort
                                                 </span>
                                             </div>
                                         </div>
                                         <div className="d-flex align-items-end justify-content-between mt-auto pt-50">
                                             <div className="card_case__studies-tags">
                                                 {FEATURED_TAGS.map((tag) => (
-                                                    <Link key={tag} to="#" className="card_case__studies-tag">
+                                                    <span key={tag} className="card_case__studies-tag">
                                                         {tag}
-                                                    </Link>
+                                                    </span>
                                                 ))}
                                             </div>
-                                            <Link to="#" className="card_case__studies-link text-white">
-                                                <span className="text-white text-nowrap">View case</span>
+                                            <a
+                                                href="https://github.com/iAmirJ/VideoContentExtractor"
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="card_case__studies-link text-white"
+                                            >
+                                                <span className="text-white text-nowrap">GitHub Repo ↗</span>
                                                 {PLUS_ICON}
-                                            </Link>
+                                            </a>
                                         </div>
                                     </div>
                                     <div className="card_case__studies-right">
                                         <div className="card_case__studies-thumb anim-zoomin">
-                                            <Link to="#">
+                                            <a href="https://github.com/iAmirJ/VideoContentExtractor" target="_blank" rel="noreferrer">
                                                 <img
                                                     src="/assets/imgs/pages/img-86.webp"
-                                                    alt="AI-Driven Demand Forecasting System"
+                                                    alt="VidioMind AI Platform"
                                                     width={800}
                                                     height={500}
                                                     className="w-100 h-100" loading="lazy" />
-                                            </Link>
-                                            <div className="card_case__studies-play p-relative postbox-play-btn">
-                                                <a
-                                                    className="popup-video size-100"
-                                                    href="https://www.youtube.com/watch?v=VCPGMjCW0is"
-                                                    target="_blank"
-                                                >
-                                                    <span className="text-white">{PLAY_ICON}</span>
-                                                </a>
-                                            </div>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -224,49 +247,61 @@ export default function Section4() {
                                 tags={card.tags}
                             />
                         ))}
+
+                        {/* Extra Project Card: Cohort 9 MERN */}
+                        <div className="col-12 mt-4">
+                            <div className="p-4 rounded-4 bg-neutral-900 text-white d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div>
+                                    <span className="badge bg-primary text-white mb-2">Full-Stack &amp; API Infrastructure &bull; 10Pearls</span>
+                                    <h5 className="text-white mb-1">Cohort-9 MERN &amp; Full-Stack Architecture (Notes App)</h5>
+                                    <p className="text-white-50 fz-font-sm mb-0">
+                                        End-to-end full-stack app featuring clean CRUD endpoints, PostgreSQL database modeling, Pino structured server logging, and SonarQube continuous code inspection.
+                                    </p>
+                                </div>
+                                <div className="d-flex align-items-center gap-3">
+                                    <a
+                                        href="https://github.com/iAmirJ/cohort-9-mern-11642-aamir"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="at-btn at-btn-border-white text-white rounded-0 py-2 px-3 fz-font-sm"
+                                    >
+                                        <span>
+                                            <span className="text-1">View Repository ↗</span>
+                                            <span className="text-2">View Repository ↗</span>
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div className="container pt-120">
-                    <div className="row g-5">
+                <div className="container pt-100">
+                    <div className="row g-5 align-items-center">
                         <div className="col-lg-6 col-12">
-                            <div className="award-description d-flex gap-5 pe-lg-5">
+                            <div className="award-description d-flex gap-4 pe-lg-4">
                                 <div className="icon">{DIAMOND_ICON}</div>
                                 <div className="content">
                                     <h5 className="revert-text mb-0 reveal-text">
                                         <RevealText>
-                                            Klarus builds automation systems, MVPs, and scalable digital solutions.
-                                            We combine strategy, development, and integrations to help businesses
-                                            launch faster and scale smarter.
+                                            &ldquo;I believe in engineering AI with mathematical grounding and software rigor — ensuring every LLM response is deterministic, citation-backed, and wrapped in resilient backend microservices.&rdquo;
                                         </RevealText>
                                     </h5>
                                 </div>
                             </div>
                         </div>
                         <div className="col-lg-6">
-                            <span className="neutral-500 fw-600 text-uppercase">trusted by</span>
-                            <div className="d-flex align-items-center flex-wrap gap-lg-5 gap-4 mb-40 pt-30">
-                                {BRANDS.slice(0, 5).map((brand, i) => (
-                                    <div key={i} className="brand">
-                                        <img
-                                            src={brand.src}
-                                            alt={`Client ${i + 1}`}
-                                            width={brand.width}
-                                            height={brand.height}
-                                            style={{ height: 32, width: "auto" }} loading="lazy" />
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="d-flex align-items-center flex-wrap gap-lg-5 gap-4">
-                                {BRANDS.slice(5, 10).map((brand, i) => (
-                                    <div key={i} className="brand">
-                                        <img
-                                            src={brand.src}
-                                            alt={`Client ${i + 6}`}
-                                            width={brand.width}
-                                            height={brand.height}
-                                            style={{ height: 32, width: "auto" }} loading="lazy" />
-                                    </div>
+                            <span className="neutral-500 fw-600 text-uppercase letter-spacing-1 d-block mb-3">
+                                Core Technologies &amp; Tooling
+                            </span>
+                            <div className="d-flex flex-wrap gap-2">
+                                {TECH_STACK_ITEMS.map((tech) => (
+                                    <span
+                                        key={tech}
+                                        className="px-3 py-2 bg-neutral-50 border border-100 rounded-3 fw-600 fz-font-sm text-dark"
+                                    >
+                                        {tech}
+                                    </span>
                                 ))}
                             </div>
                         </div>

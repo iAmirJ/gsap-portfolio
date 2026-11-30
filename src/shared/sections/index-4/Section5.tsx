@@ -21,56 +21,56 @@ const EXTERNAL_LINK_ICON = (
 
 const AWARDS = [
     {
-        href: "https://globaldigitalawards.com",
+        href: "https://www.coursera.org/specializations/machine-learning-introduction",
         imgSm: "/assets/imgs/pages/img-89-sm.webp",
         imgAward: "/assets/imgs/pages/img-89.webp",
-        title: "Best AI & Technology Agency",
-        org: "Global Digital Awards",
-        date: "March 12, 2025",
-        url: "globaldigitalawards.com",
+        title: "Machine Learning Specialization",
+        org: "Coursera (DeepLearning.AI)",
+        date: "Specialization",
+        url: "coursera.org",
     },
     {
-        href: "https://techexcellenceforum.org",
+        href: "https://www.coursera.org/specializations/mathematics-machine-learning",
         imgSm: "/assets/imgs/pages/img-90-sm.webp",
         imgAward: "/assets/imgs/pages/img-90.webp",
-        title: "Innovation in Intelligent Systems",
-        org: "Tech Excellence Forum",
-        date: "October 8, 2024",
-        url: "techexcellenceforum.org",
+        title: "Mathematics for Machine Learning",
+        org: "Coursera",
+        date: "Specialization",
+        url: "coursera.org",
     },
     {
-        href: "https://internationaluxawards.com",
+        href: "https://www.hackerrank.com",
         imgSm: "/assets/imgs/pages/img-91-sm.webp",
         imgAward: "/assets/imgs/pages/img-91.webp",
-        title: "Outstanding Digital Experience Design",
-        org: "International UX Awards",
-        date: "June 21, 2024",
-        url: "internationaluxawards.com",
+        title: "Problem Solving (Expert) Verified",
+        org: "HackerRank",
+        date: "Verified Skill",
+        url: "hackerrank.com",
     },
     {
-        href: "https://enterprisetechnetwork.org",
+        href: "https://10pearls.com",
         imgSm: "/assets/imgs/pages/img-92-sm.webp",
         imgAward: "/assets/imgs/pages/img-92.webp",
-        title: "Trusted Partner of the Year",
-        org: "Enterprise Technology Network",
-        date: "December 3, 2023",
-        url: "enterprisetechnetwork.org",
+        title: "Cohort-9 Full Stack Engineering",
+        org: "10Pearls Shine Fellowship",
+        date: "Engineering Cohort",
+        url: "10pearls.com",
     },
     {
-        href: "https://globaldigitalawards.com",
+        href: "https://www.uaar.edu.pk",
         imgSm: "/assets/imgs/pages/img-93-sm.webp",
         imgAward: "/assets/imgs/pages/img-93.webp",
-        title: "Best AI & Technology Agency",
-        org: "Global Digital Awards",
-        date: "March 12, 2025",
-        url: "globaldigitalawards.com",
+        title: "BS in Software Engineering",
+        org: "PMAS-Arid Agriculture University",
+        date: "2022 - 2026",
+        url: "uaar.edu.pk",
         isLast: true,
     },
 ];
 
 export default function Section5() {
     return (
-        <div className="container-2200 pt-30 bg-neutral-50">
+        <div className="container-2200 pt-30 bg-neutral-50" id="certifications">
             <section className="sec-5-home-4">
                 <div
                     className="bg-linear-opacity pt-100 pb-100 rounded-5 mx-lg-3 mx-2 bg-cover"
@@ -79,9 +79,9 @@ export default function Section5() {
                     <div className="container">
                         <div className="row g-4 align-items-end">
                             <div className="col-lg-8 col-md-8">
-                                <h2 className="text-white mb-2 lh-1">Awards & Recognitions</h2>
-                                <h6 className="text-white mb-0">
-                                    Recognized for innovation, quality, and impact
+                                <h2 className="text-white mb-2 lh-1">Certifications &amp; Credentials</h2>
+                                <h6 className="text-white mb-0 opacity-75">
+                                    Validated expertise across Machine Learning, Problem Solving, and Software Engineering
                                 </h6>
                             </div>
                             <div className="col-lg-3 col-md-4 ms-auto d-flex justify-content-lg-end">
@@ -91,15 +91,15 @@ export default function Section5() {
                                     data-fade-from="bottom"
                                     data-ease="bounce"
                                 >
-                                    <Link className="at-btn-circle" to="/portfolio-3">
+                                    <a className="at-btn-circle" href="https://linkedin.com/in/iAmirJ" target="_blank" rel="noreferrer">
                                         {ARROW_RIGHT}
-                                    </Link>
-                                    <Link className="at-btn z-index-1" to="/portfolio-3">
-                                        View All Awards
-                                    </Link>
-                                    <Link className="at-btn-circle" to="/portfolio-3">
+                                    </a>
+                                    <a className="at-btn z-index-1" href="https://linkedin.com/in/iAmirJ" target="_blank" rel="noreferrer">
+                                        LinkedIn Profile ↗
+                                    </a>
+                                    <a className="at-btn-circle" href="https://linkedin.com/in/iAmirJ" target="_blank" rel="noreferrer">
                                         {ARROW_RIGHT}
-                                    </Link>
+                                    </a>
                                 </div>
                             </div>
                         </div>
