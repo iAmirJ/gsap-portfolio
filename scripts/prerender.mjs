@@ -4,10 +4,25 @@ import { paths, render, siteOrigin } from "../.vite/prerender/render.js";
 
 const template = await readFile("dist/index.html", "utf8");
 const robotsMeta = '<meta name="robots" content="noindex,follow">';
-const verification = process.env.GOOGLE_SITE_VERIFICATION;
-if (verification && !/^[a-zA-Z0-9_-]+$/.test(verification)) {
-  throw new Error("GOOGLE_SITE_VERIFICATION must contain only the verification token.");
+function googleVerificationToken(input = "") {
+  const value = input.trim();
+  if (!value) return "";
+
+  // Search Console supplies a complete HTML tag when the owner clicks Copy.
+  let token = value;
+  if (/^<meta\s/i.test(value) && /\sname\s*=\s*["']google-site-verification["']/i.test(value)) {
+    token = value.match(/\scontent\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
+  } else {
+    token = value.replace(/^google-site-verification\s*=\s*/i, "");
+  }
+  token = token.trim().replace(/^([\x22\x27])(.*)\1$/, "$2").trim();
+  if (/^[A-Za-z0-9_-]+$/.test(token)) return token;
+
+  console.warn("Skipping Google verification: paste the Search Console HTML tag or its content token into GOOGLE_SITE_VERIFICATION.");
+  return "";
 }
+
+const verification = googleVerificationToken(process.env.GOOGLE_SITE_VERIFICATION);
 for (const path of paths) {
   const document = render(path);
   const head = document.match(/<head>([\s\S]*?)<\/head>/)?.[1];
