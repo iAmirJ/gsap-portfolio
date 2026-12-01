@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { PROJECTS, ProjectCategory } from "./portfolioData";
+import ProjectModal from "./ProjectModal";
+import { PROJECTS, ProjectCategory, ProjectItem } from "./portfolioData";
 
 type FilterValue = "all" | ProjectCategory;
 
@@ -11,6 +11,7 @@ const FILTERS: { label: string; value: FilterValue }[] = [
 ];
 
 export default function ProjectsSection() {
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [showMore, setShowMore] = useState(false);
 
@@ -53,17 +54,18 @@ export default function ProjectsSection() {
         <div className="swe-bento-3">
           {visibleProjects.map((project) => (
             <article key={project.id} className="swe-card swe-project-card swe-reveal">
+              <button type="button" className="swe-project-cover" onClick={() => setSelected(project)} aria-label={`View ${project.title}`}>
+                <img src={`/assets/imgs/projects/${project.id}.webp`} alt={`Concept illustration for ${project.title}`} loading="lazy" width="768" height="512" />
+                <span>Explore Project ↗</span>
+              </button>
               <div className="swe-project-top">
                 <span className="swe-tag swe-tag-accent">{project.badge}</span>
               </div>
 
               <h3 className="swe-card-title">
-                <Link
-                  to={`/projects/${project.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
+                <button type="button" className="swe-project-title-btn" onClick={() => setSelected(project)}>
                   {project.title}
-                </Link>
+                </button>
               </h3>
 
               <p className="mb-3" style={{ fontSize: "0.9rem", color: "var(--swe-text-secondary)" }}>
@@ -90,9 +92,9 @@ export default function ProjectsSection() {
               </div>
 
               <div className="swe-project-links justify-content-between">
-                <Link to={`/projects/${project.id}`} className="swe-project-link">
+                <button type="button" className="swe-project-link swe-project-title-btn" onClick={() => setSelected(project)}>
                   View Details →
-                </Link>
+                </button>
                 {project.githubUrl && (
                   <a
                     href={project.githubUrl}
@@ -130,6 +132,7 @@ export default function ProjectsSection() {
           </div>
         )}
       </div>
+      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }

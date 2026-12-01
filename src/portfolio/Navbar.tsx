@@ -8,10 +8,8 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { label: "About", href: "/#about" },
-  { label: "Skills", href: "/#skills" },
   { label: "Experience", href: "/#experience" },
   { label: "Projects", href: "/#projects" },
-  { label: "Credentials", href: "/#credentials" },
   { label: "Contact", href: "/#contact" },
 ];
 
@@ -26,7 +24,7 @@ export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
     <header className="swe-header">
       <div className="swe-container">
         <div className="swe-nav-inner">
-          <a href="#about" className="swe-brand" aria-label="Aamir Javed Home">
+          <a href="/#about" className="swe-brand" aria-label="Aamir Javed Home">
             <span className="swe-brand-badge">AJ</span>
             <span>
               {PROFILE.name}
@@ -81,7 +79,7 @@ export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
               </svg>
             </a>
 
-            <a href="#contact" className="swe-btn-primary d-none d-sm-inline-flex">
+            <a href="/#contact" className="swe-btn-primary d-none d-sm-inline-flex">
               Hire Me
             </a>
 
@@ -90,6 +88,7 @@ export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
               className="swe-icon-btn swe-mobile-toggle"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
+              aria-controls="portfolio-mobile-menu"
               aria-label="Toggle navigation menu"
             >
               {mobileOpen ? (
@@ -107,7 +106,7 @@ export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="swe-mobile-drawer">
+        <div className="swe-mobile-drawer" id="portfolio-mobile-menu">
           <ul className="swe-mobile-drawer-list">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>

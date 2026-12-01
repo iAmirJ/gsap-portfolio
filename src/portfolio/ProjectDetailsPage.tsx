@@ -117,10 +117,10 @@ export default function ProjectDetailsPage() {
             {project.title}
           </h1>
 
-          <p className="swe-hero-subtitle mb-4" style={{ maxWidth: "72ch" }}>
-            {project.summary}
-          </p>
-
+          <div className="swe-modal-image mb-3" style={{ borderRadius: "20px", overflow: "hidden" }}>
+            <img src={`/assets/imgs/projects/${project.id}.webp`} alt={`Concept illustration for ${project.title}`} width="768" height="512" />
+            <span className="swe-image-caption">Project concept illustration</span>
+          </div>
           <div className="swe-hero-actions d-flex flex-wrap gap-2 gap-sm-3 mb-5">
             {project.githubUrl && (
               <a href={project.githubUrl} target="_blank" rel="noreferrer" className="swe-btn-primary">
@@ -136,6 +136,10 @@ export default function ProjectDetailsPage() {
               Discuss Similar Architecture
             </Link>
           </div>
+
+          <p className="swe-hero-subtitle mb-4" style={{ maxWidth: "72ch" }}>
+            {project.summary}
+          </p>
 
           <div className="swe-bento-2 mb-5">
             <article className="swe-card">
