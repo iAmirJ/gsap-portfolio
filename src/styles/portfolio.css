@@ -998,3 +998,22 @@
   .swe-terminal-tabs { min-width: 0; flex: 1; }
   .swe-terminal-dots, .swe-terminal-copy { flex-shrink: 0; }
 }
+
+
+/* Translucent navigation with direction-aware reveal. */
+.swe-header {
+  background: color-mix(in srgb, var(--swe-bg) 45%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform .25s ease, opacity .25s ease, background-color .2s ease;
+}
+.swe-header-hidden { transform: translateY(calc(-100% - 32px)); opacity: 0; pointer-events: none; }
+.swe-header:has(:focus-visible) { transform: none; opacity: 1; pointer-events: auto; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .swe-shell { --swe-cursor: url("/assets/cursors/ring-dot-light-default.svg") 22 22, auto; --swe-cursor-link: url("/assets/cursors/ring-dot-light-link.svg") 22 22, pointer; }
+  .swe-shell[data-swe-theme="dark"] { --swe-cursor: url("/assets/cursors/ring-dot-dark-default.svg") 22 22, auto; --swe-cursor-link: url("/assets/cursors/ring-dot-dark-link.svg") 22 22, pointer; }
+  .swe-shell, .swe-shell * { cursor: var(--swe-cursor); }
+  .swe-shell :is(a, button, [role="button"]), .swe-shell :is(a, button, [role="button"]) * { cursor: var(--swe-cursor-link); }
+  .swe-shell :is(input, textarea, [contenteditable="true"]) { cursor: text; }
+}
+@media (prefers-reduced-motion: reduce) { .swe-header { transition: none; } }

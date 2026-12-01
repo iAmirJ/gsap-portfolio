@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "./portfolioData";
 
 interface NavbarProps {
@@ -14,14 +14,33 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
+  const [hidden, setHidden] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      if (mobileOpen || header.current?.querySelector(":focus-visible") || y < 100) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+      if (Math.abs(y - lastY) < 10) return;
+      setHidden(y > lastY);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mobileOpen]);
 
   const handleNavClick = () => {
     setMobileOpen(false);
   };
 
   return (
-    <header className="swe-header">
+    <header ref={header} className={`swe-header${hidden && !mobileOpen ? " swe-header-hidden" : ""}`} onFocusCapture={() => setHidden(false)}>
       <div className="swe-container">
         <div className="swe-nav-inner">
           <a href="/#about" className="swe-brand" aria-label="Aamir Javed Home">
