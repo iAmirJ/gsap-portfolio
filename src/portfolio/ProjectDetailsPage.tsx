@@ -1,3 +1,4 @@
+import PortfolioCursor from "./PortfolioCursor";
 import { projectVisual } from "./projectVisual";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -39,7 +40,8 @@ export default function ProjectDetailsPage() {
   if (!project) {
     return (
       <div className="swe-shell" data-swe-theme={theme}>
-        <div className="swe-bg-grid" aria-hidden="true" />
+        <PortfolioCursor />
+      <div className="swe-bg-grid" aria-hidden="true" />
         <main className="swe-section">
           <div className="swe-container">
             <article className="swe-card">
@@ -66,6 +68,7 @@ export default function ProjectDetailsPage() {
         title={`${project.title} | ${PROFILE.name}`}
         description={project.summary}
       />
+      <PortfolioCursor />
       <div className="swe-bg-grid" aria-hidden="true" />
       <div className="swe-ambient-glow" aria-hidden="true" />
 

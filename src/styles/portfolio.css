@@ -1009,11 +1009,27 @@
 }
 .swe-header-hidden { transform: translateY(calc(-100% - 32px)); opacity: 0; pointer-events: none; }
 .swe-header:has(:focus-visible) { transform: none; opacity: 1; pointer-events: auto; }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .swe-shell { --swe-cursor: url("/assets/cursors/ring-dot-light-default.svg") 22 22, auto; --swe-cursor-link: url("/assets/cursors/ring-dot-light-link.svg") 22 22, pointer; }
-  .swe-shell[data-swe-theme="dark"] { --swe-cursor: url("/assets/cursors/ring-dot-dark-default.svg") 22 22, auto; --swe-cursor-link: url("/assets/cursors/ring-dot-dark-link.svg") 22 22, pointer; }
-  .swe-shell, .swe-shell * { cursor: var(--swe-cursor); }
-  .swe-shell :is(a, button, [role="button"]), .swe-shell :is(a, button, [role="button"]) * { cursor: var(--swe-cursor-link); }
-  .swe-shell :is(input, textarea, [contenteditable="true"]) { cursor: text; }
-}
 @media (prefers-reduced-motion: reduce) { .swe-header { transition: none; } }
+
+
+/* White difference-blended shapes remain visible on both code and page surfaces. */
+.swe-cursor-ring, .swe-cursor-dot {
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 2147483647;
+  opacity: 0; mix-blend-mode: difference; will-change: transform;
+}
+.swe-cursor-ring { width: 40px; height: 40px; }
+.swe-cursor-ring span { display: block; width: 100%; height: 100%; border: 1px solid #fff; border-radius: 50%; transition: transform .22s ease; }
+.swe-cursor-ring.is-hovering span { transform: scale(1.35); }
+.swe-cursor-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .swe-cursor-active .swe-shell, .swe-cursor-active .swe-shell * { cursor: none !important; }
+  .swe-shell .swe-btn-primary, .swe-shell .swe-btn-secondary { transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease; }
+  .swe-shell .swe-btn-primary:hover, .swe-shell .swe-btn-secondary:hover { transform: translateY(-3px); box-shadow: 0 8px 24px var(--swe-accent-soft); }
+  .swe-shell .swe-project-card:hover { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swe-ambient-glow { animation: swe-ambient-drift 16s ease-in-out infinite alternate; }
+  .swe-project-modal[open] .swe-modal-content { animation: swe-dialog-in .3s ease-out; }
+}
+@keyframes swe-ambient-drift { from { transform: translate3d(-12px, 0, 0); } to { transform: translate3d(20px, 24px, 0); } }
+@keyframes swe-dialog-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
