@@ -43,42 +43,11 @@ export default function ContactSection() {
         }),
       });
 
-      // If /api/contact is available (e.g. deployed on Vercel)
-      if (response.ok) {
-        const data = (await response.json().catch(() => null)) as { success?: boolean; delivered?: boolean; message?: string } | null;
-        if (data?.success === true && data?.delivered !== false) {
-          setStatus("sent");
-          return;
-        }
+      const data = (await response.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      if (!response.ok || data?.success !== true) {
+        throw new Error(data?.message || "Could not send your message. Please try again or use the email app button below.");
       }
-
-      // 2. If running locally on Vite dev server (404) or /api/contact is not configured yet (503), fallback to email relay
-      if (response.status === 404 || response.status === 503 || !response.ok) {
-        const relayResp = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            _replyto: email.trim(),
-            _subject: subject.trim()
-              ? `[Portfolio] ${subject.trim()} — from ${name.trim()}`
-              : `[Portfolio] New Inquiry from ${name.trim()}`,
-            message: message.trim(),
-          }),
-        });
-
-        const relayData = await relayResp.json().catch(() => null);
-        if (relayResp.ok && relayData?.success !== "false") {
-          setStatus("sent");
-          return;
-        }
-      }
-
-      throw new Error("Could not send directly right now. Please use the email app button below.");
+      setStatus("sent");
     } catch (err) {
       setStatus("error");
       setErrorMsg(
