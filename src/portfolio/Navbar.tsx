@@ -44,7 +44,7 @@ export default function Navbar({ theme, onToggleTheme }: NavbarProps) {
       <div className="swe-container">
         <div className="swe-nav-inner">
           <a href="/#about" className="swe-brand" aria-label="Aamir Javed Home">
-            <span className="swe-brand-badge">AJ</span>
+            <img className="swe-brand-badge swe-brand-photo" src="/assets/imgs/aamir-profile.jpg" alt="" width="40" height="40" />
             <span>
               {PROFILE.name}
               <span className="swe-mono" style={{ color: "var(--swe-accent-text)", marginLeft: "6px", fontSize: "0.78rem" }}>

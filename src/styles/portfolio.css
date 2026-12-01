@@ -1033,3 +1033,5 @@
 }
 @keyframes swe-ambient-drift { from { transform: translate3d(-12px, 0, 0); } to { transform: translate3d(20px, 24px, 0); } }
 @keyframes swe-dialog-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.swe-brand-photo { display: block; object-fit: cover; object-position: center 22%; border-radius: 50%; flex-shrink: 0; background: #fff; border: 1px solid var(--swe-border); }
