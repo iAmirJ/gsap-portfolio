@@ -96,6 +96,7 @@ export default async function handler(req, res) {
 
     // 2. Resend API support (if RESEND_API_KEY is supplied)
     if (resendApiKey) {
+      const mailSubject = subject ? `[Portfolio] ${subject}` : `[Portfolio] New Inquiry from ${name}`;
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -106,17 +107,26 @@ export default async function handler(req, res) {
           from: "Portfolio Contact <onboarding@resend.dev>",
           to: [recipient],
           reply_to: email,
-          subject: subject ? `[Portfolio] ${subject}` : `[Portfolio] New Inquiry from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+          subject: mailSubject,
+          text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject || "N/A"}\n\nMessage:\n${message}`,
         }),
       });
 
+      const resendData = await response.json().catch(() => null);
       if (response.ok) {
         return res.status(200).json({
           success: true,
+          delivered: true,
           message: "Your message has been delivered via Resend.",
         });
       }
+
+      console.error("Resend API error:", resendData);
+      return res.status(response.status || 502).json({
+        success: false,
+        delivered: false,
+        message: resendData?.message || "Resend failed to send the email.",
+      });
     }
 
     // 3. If environment variables are not yet configured in Vercel project settings,
