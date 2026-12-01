@@ -19,6 +19,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ success: false, message: "Please provide a valid name, email, subject and message." });
   }
 
+  const requestKey = req.headers?.["idempotency-key"];
+  if (requestKey && (typeof requestKey !== "string" || !/^[a-f0-9-]{36}$/i.test(requestKey))) {
+    return res.status(400).json({ success: false, message: "Invalid inquiry reference." });
+  }
+
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const recipient = process.env.RECIPIENT_EMAIL || "amirjaved1925@gmail.com";
@@ -30,7 +35,9 @@ export default async function handler(req, res) {
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`,
+        ...(requestKey ? { "Idempotency-Key": "portfolio/" + requestKey } : {}),
+      },
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         from,

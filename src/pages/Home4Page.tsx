@@ -1,3 +1,6 @@
+import ClientQuestions from "@/portfolio/ClientQuestions";
+import PortfolioChat from "@/portfolio/PortfolioChat";
+import { useInquiry } from "@/portfolio/useInquiry";
 import PortfolioCursor from "@/portfolio/PortfolioCursor";
 import { useEffect, useRef } from "react";
 import PortfolioMeta from "@/seo/PortfolioMeta";
@@ -13,6 +16,7 @@ import ContactSection from "@/portfolio/ContactSection";
 import PortfolioFooter from "@/portfolio/PortfolioFooter";
 
 export default function Home4Page() {
+  const inquiry = useInquiry();
   const { theme, toggleTheme } = usePortfolioTheme();
 
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -77,9 +81,11 @@ export default function Home4Page() {
         <ExperienceSection />
         <ProjectsSection />
         <CredentialsSection />
-        <ContactSection />
+        <ClientQuestions />
+        <ContactSection inquiry={inquiry} />
       </main>
 
+      <PortfolioChat inquiry={inquiry} />
       <PortfolioFooter />
     </div>
   );

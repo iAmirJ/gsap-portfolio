@@ -1,3 +1,5 @@
+import PortfolioChat from "@/portfolio/PortfolioChat";
+import { useInquiry } from "@/portfolio/useInquiry";
 import PortfolioCursor from "./PortfolioCursor";
 import { projectVisual } from "./projectVisual";
 import { useEffect } from "react";
@@ -9,6 +11,7 @@ import { PROFILE, PROJECTS } from "./portfolioData";
 import PortfolioFooter from "./PortfolioFooter";
 
 export default function ProjectDetailsPage() {
+  const inquiry = useInquiry();
   const { id } = useParams<{ id: string }>();
   const { theme, toggleTheme } = usePortfolioTheme();
 
@@ -162,7 +165,7 @@ export default function ProjectDetailsPage() {
                   <div className="swe-project-top">
                     <span className="swe-tag swe-tag-accent">{other.badge}</span>
                   </div>
-                  <h3 className="swe-card-title">{other.title}</h3>
+                  <h3 className="swe-card-title"><Link to={`/projects/${other.id}`}>{other.title}</Link></h3>
                   <p style={{ fontSize: "0.88rem", color: "var(--swe-text-secondary)" }}>
                     {other.summary}
                   </p>
@@ -178,6 +181,7 @@ export default function ProjectDetailsPage() {
         </div>
       </main>
 
+      <PortfolioChat inquiry={inquiry} projectId={project.id} />
       <PortfolioFooter />
     </div>
   );

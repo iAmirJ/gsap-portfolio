@@ -1,14 +1,10 @@
 import { FormEvent, useState } from "react";
+import type { Inquiry } from "./useInquiry";
 import { PROFILE } from "./portfolioData";
 
-export default function ContactSection() {
+export default function ContactSection({ inquiry }: { inquiry: Inquiry }) {
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+  const { draft: { name, email, subject, message }, status, errorMsg, reset: resetForm } = inquiry;
 
   const handleCopyEmail = async () => {
     try {
@@ -20,51 +16,9 @@ export default function ContactSection() {
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-
-    setStatus("sending");
-    setErrorMsg("");
-
-    try {
-      // 1. Send to Vercel Serverless Function (/api/contact)
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          subject: subject.trim() || "Portfolio Inquiry",
-          message: message.trim(),
-        }),
-      });
-
-      const data = (await response.json().catch(() => null)) as { success?: boolean; message?: string } | null;
-      if (!response.ok || data?.success !== true) {
-        throw new Error(data?.message || "Could not send your message. Please try again or use the email app button below.");
-      }
-      setStatus("sent");
-    } catch (err) {
-      setStatus("error");
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Could not send directly right now. You can use the email button below.",
-      );
-    }
-  };
-
-  const resetForm = () => {
-    setStatus("idle");
-    setErrorMsg("");
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void inquiry.send();
   };
 
   return (
@@ -158,9 +112,9 @@ export default function ContactSection() {
                   color: "var(--swe-text-primary)",
                 }}
               >
-                <div className="fw-700 mb-1">Email Sent Successfully!</div>
+                <div className="fw-700 mb-1">Inquiry submitted</div>
                 <p className="mb-3" style={{ fontSize: "0.9rem", color: "var(--swe-text-secondary)" }}>
-                  Thanks {name}! Your message has been delivered directly to {PROFILE.email}. I&apos;ll get back to you soon.
+                  Thanks {name}! Your inquiry was submitted. I can reply directly to {email}.
                 </p>
                 <button type="button" className="swe-btn-secondary" onClick={resetForm}>
                   Send Another Message
@@ -199,7 +153,7 @@ export default function ContactSection() {
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => inquiry.update({ name: e.target.value })}
                     placeholder="e.g. Sarah Khan"
                     className="swe-input"
                   />
@@ -215,7 +169,7 @@ export default function ContactSection() {
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => inquiry.update({ email: e.target.value })}
                     placeholder="you@company.com"
                     className="swe-input"
                   />
@@ -230,7 +184,7 @@ export default function ContactSection() {
                     name="subject"
                     type="text"
                     value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    onChange={(e) => inquiry.update({ subject: e.target.value })}
                     placeholder="AI/ML Engineer or Full-Stack Role"
                     className="swe-input"
                   />
@@ -246,7 +200,7 @@ export default function ContactSection() {
                     rows={4}
                     required
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => inquiry.update({ message: e.target.value })}
                     placeholder="Tell me about the role, project, or collaboration..."
                     className="swe-input"
                   />

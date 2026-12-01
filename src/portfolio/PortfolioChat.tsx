@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { clientFaq, faqReply } from "./clientFaq";
+import { PROFILE, PROJECTS } from "./portfolioData";
+import type { Inquiry } from "./useInquiry";
+import "./chat.css";
+
+type Turn = { role: "assistant" | "user"; content: string };
+const emailPattern = /[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/i;
+const contactIntent = /\b(?:hire|email aamir|contact aamir|send (?:a |my |an )?(?:message|inquiry|email)|reach out|i (?:need|want|am looking for)|we (?:need|want|are looking for))\b/i;
+
+function ChatText({ text }: { text: string }) {
+  return <>{text.split(/((?:https:\/\/amirj\.vercel\.app)?\/projects\/[a-z0-9-]+)/g).map((part, i) => {
+    const project = PROJECTS.find(p => part === "/projects/" + p.id || part === "https://amirj.vercel.app/projects/" + p.id);
+    return project ? <a key={i} href={"/projects/" + project.id}>{project.title}</a> : part;
+  })}</>;
+}
+
+export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry; projectId?: string }) {
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"chat" | "inquiry">("chat");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [input, setInput] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const [faqMode, setFaqMode] = useState(false);
+  const [hint, setHint] = useState("");
+  const [editing, setEditing] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  const { draft, update, status } = inquiry;
+  const step = !draft.name.trim() ? "name" : !draft.email.trim() || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(draft.email) ? "email" : !draft.message.trim() ? "message" : "review";
+  const prompt = { name: "What name should Aamir use when he replies?", email: "Which email address should Aamir reply to?", message: "What would you like Aamir to know about your project or role?", review: "Review your inquiry" }[step];
+
+  useEffect(() => { if (open) panel.current?.focus(); }, [open]);
+  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [open, turns, thinking, mode, step]);
+
+  function close() { setOpen(false); launcher.current?.focus(); }
+  function startInquiry(brief = "") {
+    if (status === "sent") inquiry.reset();
+    const address = brief.match(emailPattern)?.[0];
+    const name = brief.match(/\b(?:my name is|mera naam)\s+([\p{L}][\p{L} '-]{0,60}?)(?=[,.!;\n]|\s+(?:and|aur|my email|email)|$)/iu)?.[1]?.trim();
+    const isBrief = brief.replace(emailPattern, "").trim().length > 12 &&
+      !/^(?:(?:please|how (?:can|do) i) )?(?:email|contact|hire|reach) aamir[.!? ]*$/i.test(brief);
+    const fields = {
+      ...(isBrief ? { message: draft.message && status !== "sent" ? draft.message + "\n" + brief : brief } : {}),
+      ...(address ? { email: address } : {}), ...(name ? { name } : {}),
+      ...(!draft.subject || status === "sent" ? { subject: projectId ? "Inquiry about " + (PROJECTS.find(p => p.id === projectId)?.title ?? projectId) : "Portfolio Inquiry" } : {}),
+    };
+    update(fields);
+    setMode("inquiry"); setEditing(false); setHint(""); setInput("");
+  }
+
+  function quick(question: string) {
+    setTurns(prev => [...prev, { role: "user", content: question }, { role: "assistant", content: faqReply(question) }]);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const value = input.trim();
+    if (!value || (mode === "chat" && pending.current)) return;
+    if (mode === "inquiry") {
+      if (step === "review") return;
+      if (step === "email" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)) { setHint("Enter an email address where Aamir can reply."); return; }
+      update({ [step]: value }); setInput(""); setHint(""); return;
+    }
+    if ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || emailPattern.test(value)) { startInquiry(value); return; }
+    const messages: Turn[] = [...turns, { role: "user", content: value }];
+    setTurns(messages); setInput(""); pending.current = true; setThinking(true);
+    const aboutThisProject = projectId && /\b(?:this project|this app|this platform)\b/i.test(value);
+    let reply = faqReply(aboutThisProject ? projectId : value);
+    try {
+      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: messages.slice(-5), projectId }), signal: AbortSignal.timeout(12000) });
+      const data = response.ok ? await response.json() : null;
+      if (data?.mode === "ai" && typeof data.answer === "string") { reply = data.answer; setFaqMode(false); }
+      else setFaqMode(true);
+    } catch { setFaqMode(true); }
+    finally {
+      setTurns(prev => [...prev, { role: "assistant", content: reply }]); pending.current = false; setThinking(false);
+    }
+  }
+
+  const review = mode === "inquiry" && (editing || step === "review");
+  return <div className="portfolio-chat">
+    {open && <section ref={panel} tabIndex={-1} id="portfolio-chat-panel" role="dialog" aria-label="Portfolio assistant"
+      onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); close(); } }}>
+      <header className="chat-header">
+        <img src="/assets/imgs/aamir-avatar.jpg" width="38" height="38" alt="" />
+        <div><strong>Aamir’s portfolio</strong><small>{mode === "inquiry" ? "Project inquiry" : faqMode ? "FAQ assistant" : "Portfolio assistant"}</small></div>
+        <button type="button" onClick={close} aria-label="Close chat">×</button>
+      </header>
+      {mode === "chat" ? <>
+        <div className="chat-log" role="log" ref={log} aria-label="Conversation" aria-live="polite">
+          <p className="chat-bubble">Hi! Ask about Aamir’s projects and skills, or send him a project brief.</p>
+          {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
+          {thinking && <p className="chat-state">Thinking…</p>}
+        </div>
+        <div className="chat-options">{clientFaq.map(f => <button disabled={thinking} key={f.short} onClick={() => quick(f.question)}>{f.short}</button>)}
+          <button className="chat-contact" onClick={() => startInquiry()}>Email Aamir ↗</button></div>
+      </> : <div className="chat-inquiry">
+        <button className="chat-back" onClick={() => { setMode("chat"); setInput(""); setHint(""); }}>← Back to chat</button>
+        {status === "sent" ? <div role="status"><strong>Inquiry submitted</strong><p>Aamir can reply directly to {draft.email}.</p>
+          <button className="chat-action" onClick={() => startInquiry()}>New inquiry</button></div>
+          : review ? <form onSubmit={e => { e.preventDefault(); void inquiry.send(); }}>
+            <strong>Review your inquiry</strong>
+            <fieldset disabled={status === "sending"}><label>Name<input required maxLength={200} autoComplete="name" value={draft.name} onChange={e => { setEditing(true); update({ name: e.target.value }); }} /></label>
+            <label>Reply email<input required type="email" maxLength={254} autoComplete="email" value={draft.email} onChange={e => { setEditing(true); update({ email: e.target.value }); }} /></label>
+            <label>Message<textarea required maxLength={10000} rows={3} value={draft.message} onChange={e => { setEditing(true); update({ message: e.target.value }); }} /></label>
+            {status === "error" && <p role="alert">{inquiry.errorMsg} You can also email <a href={"mailto:" + PROFILE.email}>{PROFILE.email}</a>.</p>}
+            <button className="chat-action" type="submit">{status === "sending" ? "Sending…" : "Send inquiry to Aamir"}</button></fieldset>
+          </form> : <><p className="chat-bubble">{prompt}</p><small>Your details go to Aamir when you press Send.</small></>}
+      </div>}
+      {(mode === "chat" || (!review && status !== "sent")) && <form className="chat-composer" onSubmit={submit}>
+        <label className="visually-hidden" htmlFor="portfolio-chat-input">{mode === "chat" ? "Ask a portfolio question" : prompt}</label>
+        <input id="portfolio-chat-input" value={input} onChange={e => setInput(e.target.value)}
+          maxLength={mode === "chat" ? 1200 : step === "name" ? 200 : step === "email" ? 254 : 10000}
+          type={mode === "inquiry" && step === "email" ? "email" : "text"}
+          placeholder={mode === "chat" ? "Ask a question…" : "Your " + step + "…"} required />
+        <button type="submit" aria-label="Send chat reply" disabled={(mode === "chat" && thinking) || !input.trim()}>↑</button>
+        {hint && <small role="alert">{hint}</small>}
+      </form>}
+    </section>}
+    <button type="button" className="chat-launcher" aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
+      aria-expanded={open} aria-controls={open ? "portfolio-chat-panel" : undefined} ref={launcher} onClick={() => open ? close() : setOpen(true)}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {open ? <path d="m6 6 12 12M18 6 6 18"/> : <><path d="M20.5 11.5c0 4.5-3.8 8-8.5 8a10 10 0 0 1-3.4-.6L4 20l1.1-4a7.6 7.6 0 0 1-1.6-4.5c0-4.5 3.8-8 8.5-8s8.5 3.5 8.5 8Z"/><path d="M8.5 10.1h7M8.5 13.4h4"/></>}
+      </svg>
+    </button>
+  </div>;
+}
