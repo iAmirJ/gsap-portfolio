@@ -1,3 +1,4 @@
+import { projectVisual } from "./projectVisual";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectItem } from "./portfolioData";
@@ -22,10 +23,10 @@ export default function ProjectModal({ project, onClose }: { project: ProjectIte
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="swe-modal-content">
-        <button type="button" className="swe-modal-close" onClick={onClose} aria-label="Close project" autoFocus>×</button>
+        <button type="button" className="swe-modal-close" onClick={onClose} aria-label="Close project" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="swe-modal-image">
-          <img src={`/assets/imgs/projects/${project.id}.webp`} alt={`Concept illustration for ${project.title}`} width="768" height="512" />
-          <span className="swe-image-caption">Project concept illustration</span>
+          <img src={projectVisual(project).src} alt={projectVisual(project).alt} width="768" height="512" />
+          <span className="swe-image-caption">{projectVisual(project).caption}</span>
         </div>
         <div className="swe-modal-actions">
           {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="swe-btn-primary">Live Deployment ↗</a>}

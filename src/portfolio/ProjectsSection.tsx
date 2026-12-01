@@ -1,3 +1,4 @@
+import { projectVisual } from "./projectVisual";
 import { useState } from "react";
 import ProjectModal from "./ProjectModal";
 import { PROJECTS, ProjectCategory, ProjectItem } from "./portfolioData";
@@ -55,7 +56,7 @@ export default function ProjectsSection() {
           {visibleProjects.map((project) => (
             <article key={project.id} className="swe-card swe-project-card swe-reveal">
               <button type="button" className="swe-project-cover" onClick={() => setSelected(project)} aria-label={`View ${project.title}`}>
-                <img src={`/assets/imgs/projects/${project.id}.webp`} alt={`Concept illustration for ${project.title}`} loading="lazy" width="768" height="512" />
+                <img src={projectVisual(project).src} alt={projectVisual(project).alt} loading="lazy" width="768" height="512" />
                 <span>Explore Project ↗</span>
               </button>
               <div className="swe-project-top">
@@ -71,17 +72,6 @@ export default function ProjectsSection() {
               <p className="mb-3" style={{ fontSize: "0.9rem", color: "var(--swe-text-secondary)" }}>
                 {project.summary}
               </p>
-
-              <ul
-                className="mb-3 ps-3"
-                style={{ fontSize: "0.84rem", color: "var(--swe-text-muted)" }}
-              >
-                {project.highlights.slice(0, 2).map((item, idx) => (
-                  <li key={idx} className="mb-1">
-                    {item}
-                  </li>
-                ))}
-              </ul>
 
               <div className="swe-tags mb-3">
                 {project.tags.map((tag) => (

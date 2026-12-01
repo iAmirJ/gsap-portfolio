@@ -1,3 +1,4 @@
+import { projectVisual } from "./projectVisual";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageMeta from "@/seo/PageMeta";
@@ -118,8 +119,8 @@ export default function ProjectDetailsPage() {
           </h1>
 
           <div className="swe-modal-image mb-3" style={{ borderRadius: "20px", overflow: "hidden" }}>
-            <img src={`/assets/imgs/projects/${project.id}.webp`} alt={`Concept illustration for ${project.title}`} width="768" height="512" />
-            <span className="swe-image-caption">Project concept illustration</span>
+            <img src={projectVisual(project).src} alt={projectVisual(project).alt} width="768" height="512" />
+            <span className="swe-image-caption">{projectVisual(project).caption}</span>
           </div>
           <div className="swe-hero-actions d-flex flex-wrap gap-2 gap-sm-3 mb-5">
             {project.githubUrl && (
