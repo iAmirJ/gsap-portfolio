@@ -45,15 +45,15 @@ export default function ContactSection() {
 
       // If /api/contact is available (e.g. deployed on Vercel)
       if (response.ok) {
-        const data = (await response.json().catch(() => null)) as { success?: boolean; message?: string } | null;
-        if (data?.success !== false) {
+        const data = (await response.json().catch(() => null)) as { success?: boolean; delivered?: boolean; message?: string } | null;
+        if (data?.success === true && data?.delivered !== false) {
           setStatus("sent");
           return;
         }
       }
 
-      // 2. If running locally on Vite dev server where /api/contact returns 404, fallback to email relay
-      if (response.status === 404 || !response.ok) {
+      // 2. If running locally on Vite dev server (404) or /api/contact is not configured yet (503), fallback to email relay
+      if (response.status === 404 || response.status === 503 || !response.ok) {
         const relayResp = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
           method: "POST",
           headers: {
@@ -78,7 +78,7 @@ export default function ContactSection() {
         }
       }
 
-      setStatus("sent");
+      throw new Error("Could not send directly right now. Please use the email app button below.");
     } catch (err) {
       setStatus("error");
       setErrorMsg(

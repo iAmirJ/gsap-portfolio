@@ -119,13 +119,13 @@ export default async function handler(req, res) {
       }
     }
 
-    // 3. Fallback: If environment variables are not yet configured in Vercel project settings,
-    // inform the client gracefully so the portfolio works reliably.
+    // 3. If environment variables are not yet configured in Vercel project settings,
+    // return 503 so the client knows live SMTP is not configured yet.
     console.warn("SMTP_USER and SMTP_PASS (or RESEND_API_KEY) are not yet configured in Vercel environment variables.");
-    return res.status(200).json({
-      success: true,
+    return res.status(503).json({
+      success: false,
       delivered: false,
-      message: "Message received by serverless function. To activate live email forwarding, add SMTP_USER & SMTP_PASS (or RESEND_API_KEY) in Vercel project settings.",
+      message: "Email service not configured yet. Add SMTP_USER & SMTP_PASS (or RESEND_API_KEY) in Vercel environment variables.",
     });
   } catch (error) {
     console.error("Contact API error:", error);
