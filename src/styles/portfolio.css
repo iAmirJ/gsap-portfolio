@@ -981,3 +981,20 @@
 .swe-project-cover img { object-fit: contain; }
 .swe-modal-grid ul { list-style: disc outside; padding-inline-start: 1.5rem; margin: 0; }
 .swe-modal-grid li { padding-inline-start: .35rem; margin-bottom: .6rem; }
+
+
+/* Keep intrinsic terminal/text widths inside narrow grid tracks. */
+.swe-hero-grid > *, .swe-section-head > * { min-width: 0; }
+.swe-status-pill { max-width: 100%; }
+.swe-status-pill > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.swe-status-dot { flex-shrink: 0; }
+.swe-terminal { min-width: 0; max-width: 100%; }
+.swe-terminal-body { overflow-x: auto; }
+@media (max-width: 991px) {
+  .swe-hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 576px) {
+  .swe-terminal-bar { gap: 8px; padding-inline: 10px; }
+  .swe-terminal-tabs { min-width: 0; flex: 1; }
+  .swe-terminal-dots, .swe-terminal-copy { flex-shrink: 0; }
+}

@@ -1,5 +1,5 @@
 import { projectVisual } from "./projectVisual";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProjectModal from "./ProjectModal";
 import { PROJECTS, ProjectCategory, ProjectItem } from "./portfolioData";
 
@@ -12,6 +12,13 @@ const FILTERS: { label: string; value: FilterValue }[] = [
 ];
 
 export default function ProjectsSection() {
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 768px)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 768px)");
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [showMore, setShowMore] = useState(false);
@@ -19,11 +26,11 @@ export default function ProjectsSection() {
   const filtered =
     filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
-  // When "all" is selected, show the 6 primary projects first and reveal extras on "Show More".
-  const visibleProjects =
-    filter === "all" && !showMore ? filtered.filter((p) => !p.isExtra) : filtered;
-
-  const extraCount = PROJECTS.filter((p) => p.isExtra).length;
+  const previewProjects = isMobile
+    ? filtered.slice(0, 3)
+    : filter === "all" ? filtered.filter((p) => !p.isExtra) : filtered;
+  const visibleProjects = showMore ? filtered : previewProjects;
+  const extraCount = filtered.length - previewProjects.length;
 
   return (
     <section id="projects" className="swe-section">
@@ -44,7 +51,7 @@ export default function ProjectsSection() {
                 type="button"
                 className="swe-filter-btn"
                 aria-pressed={filter === item.value}
-                onClick={() => setFilter(item.value)}
+                onClick={() => { setFilter(item.value); setShowMore(false); }}
               >
                 {item.label}
               </button>
@@ -110,7 +117,7 @@ export default function ProjectsSection() {
           ))}
         </div>
 
-        {filter === "all" && extraCount > 0 && (
+        {extraCount > 0 && (
           <div className="d-flex justify-content-center mt-4 pt-2">
             <button
               type="button"
