@@ -1,41 +1,22 @@
 import PortfolioCursor from "./PortfolioCursor";
 import { projectVisual } from "./projectVisual";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import PageMeta from "@/seo/PageMeta";
+import PortfolioMeta from "@/seo/PortfolioMeta";
+import { usePortfolioTheme } from "@/portfolio/usePortfolioTheme";
 import "@/styles/portfolio.css";
 import { PROFILE, PROJECTS } from "./portfolioData";
 import PortfolioFooter from "./PortfolioFooter";
 
 export default function ProjectDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window !== "undefined") {
-      const saved = window.localStorage.getItem("swe-portfolio-theme");
-      if (saved === "light" || saved === "dark") return saved;
-    }
-    return "light";
-  });
+  const { theme, toggleTheme } = usePortfolioTheme();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  useEffect(() => {
-    document.documentElement.style.colorScheme = theme;
-    document.documentElement.setAttribute("data-bs-theme", theme);
-    try {
-      window.localStorage.setItem("swe-portfolio-theme", theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
-
   const project = PROJECTS.find((p) => p.id === id);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
 
   if (!project) {
     return (
@@ -60,14 +41,11 @@ export default function ProjectDetailsPage() {
     );
   }
 
-  const otherProjects = PROJECTS.filter((p) => p.id !== project.id).slice(0, 3);
+  const otherProjects = [1, 2, 3].slice(0, PROJECTS.length - 1).map(offset => PROJECTS[(PROJECTS.indexOf(project) + offset) % PROJECTS.length]);
 
   return (
     <div className="swe-shell" data-swe-theme={theme}>
-      <PageMeta
-        title={`${project.title} | ${PROFILE.name}`}
-        description={project.summary}
-      />
+      <PortfolioMeta project={project} />
       <PortfolioCursor />
       <div className="swe-bg-grid" aria-hidden="true" />
       <div className="swe-ambient-glow" aria-hidden="true" />
@@ -76,7 +54,7 @@ export default function ProjectDetailsPage() {
         <div className="swe-container">
           <div className="swe-nav-inner">
             <Link to="/" className="swe-brand">
-              <img className="swe-brand-badge swe-brand-photo" src="/assets/imgs/aamir-profile.jpg" alt="" width="40" height="40" />
+              <img className="swe-brand-badge swe-brand-photo" src="/assets/imgs/aamir-avatar.jpg" alt="" width="40" height="40" />
               <span>
                 {PROFILE.name}
                 <span className="swe-mono" style={{ color: "var(--swe-accent-text)", marginLeft: "6px", fontSize: "0.78rem" }}>

@@ -43,7 +43,7 @@ export const PROFILE = {
   github: "https://github.com/iAmirJ",
   linkedin: "https://linkedin.com/in/iAmirJ",
   resume: "https://drive.google.com/file/d/1zkFZL6Z4upEdei0Zv4AewoHZ_pCjP2Qu/view?usp=sharing",
-  bio: "I engineer production RAG pipelines, stateful multi-agent workflows, and scalable full-stack web applications using FastAPI, Node.js, React, Next.js, and PostgreSQL — focused on deterministic outputs, clean architecture, and reliable APIs.",
+  bio: "I’m Aamir Javed, a software engineer based in Pakistan. I build retrieval-augmented generation (RAG) systems, multi-agent workflows, and web applications with FastAPI, Node.js, React, Next.js, and PostgreSQL.",
 };
 
 export const HERO_METRICS = [
@@ -168,7 +168,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Production Web App",
     category: "fullstack",
     summary:
-      "Pakistan-focused event & wedding planning platform built with Next.js, featuring automated CRM lead tracking, vendor workflows, and AI-assisted customer response pipelines.",
+      "Jashn.pk helps people plan weddings and events in Pakistan. Its Next.js platform connects vendor profiles with a CRM that routes inquiries and tracks leads.",
     architectureOverview:
       "Built modular Next.js frontend views backed by RESTful APIs and database integrations deployed on Vercel. Integrated automated CRM workflows that track customer inquiries, manage vendor profiles, and route AI-generated responses directly to live communication channels.",
     highlights: [
@@ -185,7 +185,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "FYP • AI & Full-Stack",
     category: "ai",
     summary:
-      "Content extraction engine that ingests video sources, processes multi-modal transcripts, and feeds contextual data into LLM pipelines for structured summaries, presentations, blog posts, and Q&A datasets.",
+      "VidioMind turns video transcripts into study materials. Students and researchers can read summaries, generate slides, and ask questions about a video.",
     architectureOverview:
       "Full-stack architecture pairing dynamic React UI components with FastAPI microservices and RAG vector retrieval. Video transcripts are parsed, chunked, and routed into LLM pipelines to generate structured educational materials and short-clip workflows, secured via JWT authentication and validation middleware.",
     highlights: [
@@ -202,7 +202,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "GenAI + ML Scoring",
     category: "ai",
     summary:
-      "RAG knowledge retrieval assistant for real estate unit pricing paired with a SQL CRM schema (duplicate lead detection) and a Gradient Boosting lead-scoring model.",
+      "MGC Sales Assistant answers real estate pricing questions from company documents, detects duplicate CRM leads, and scores new leads with a machine learning model.",
     architectureOverview:
       "Combines a grounded RAG assistant querying corporate pricing documents with a PostgreSQL CRM schema featuring duplicate lead detection. A custom Gradient Boosting classifier scores incoming leads using Precision-Recall AUC optimization while strictly preventing target leakage.",
     highlights: [
@@ -219,7 +219,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Agentic AI",
     category: "ai",
     summary:
-      "Autonomous AI consultant built to evaluate corporate environmental initiatives, surface compliance insights, and guide multi-step decision making with persistent state.",
+      "Eco-CSR Agent helps teams review environmental initiatives. It retrieves supporting documents from Pinecone and uses LangGraph to track follow-up questions.",
     architectureOverview:
       "Engineered around LangGraph state machines with conditional branching and multi-turn conversation persistence. Connects to a Pinecone vector index using Gemini embeddings for live document-augmented compliance scoring via FastAPI.",
     highlights: [
@@ -236,7 +236,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Document Intelligence",
     category: "ai",
     summary:
-      "Enterprise document intelligence system engineered for grounded Q&A and semantic search across multi-chapter volumes with strict citation constraints and zero hallucinations.",
+      "Enterprise Book Analyzer answers questions across book chapters and cites the source passages so readers can check each answer against the text.",
     architectureOverview:
       "Processes large multi-chapter documents using recursive text splitting with overlap to preserve cross-section context, indexed in a FAISS vector store. Grounded prompt templates enforce strict citation constraints and prevent unverified model extrapolation.",
     highlights: [
@@ -253,7 +253,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "10Pearls • Full-Stack",
     category: "fullstack",
     summary:
-      "Production-grade full-stack web application built during the 10Pearls Shine Cohort 9 engineering program, emphasizing clean architecture, observability, and static analysis.",
+      "This notes app uses React, Express, and PostgreSQL to create, edit, and retrieve notes. Aamir built it during the 10Pearls Shine Cohort 9 engineering program.",
     architectureOverview:
       "Designed from scratch with React.js frontend, Node.js/Express REST APIs, and PostgreSQL relational modeling. Deployed on AWS with CI/CD pipelines, structured Pino server logging, automated tests, and SonarQube continuous code quality checks.",
     highlights: [
@@ -270,7 +270,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Cloud & Backend",
     category: "fullstack",
     summary:
-      "Python & Django web application built and deployed on AWS infrastructure to master cloud hosting, environment configuration, and production server management.",
+      "This Django project shows how to deploy a Python web application on AWS, configure its production server, and serve static files.",
     architectureOverview:
       "Modular Django MVC application configured for cloud deployment on AWS EC2/cloud services, covering static asset handling, environment security, and production WSGI serving.",
     highlights: [
@@ -287,7 +287,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Frontend Architecture",
     category: "fullstack",
     summary:
-      "Modern TypeScript-based developer portfolio showcasing responsive UI components, clean state architecture, and fast client-side performance.",
+      "This developer portfolio uses reusable React components and TypeScript to present projects on desktop and mobile screens.",
     architectureOverview:
       "Component-driven TypeScript frontend architecture emphasizing type safety, reusable UI primitives, and responsive layout patterns.",
     highlights: [
@@ -304,7 +304,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: "Systems & C++",
     category: "fullstack",
     summary:
-      "Low-level C++ systems project implementing core Operating System concepts including process scheduling, synchronization, and memory management.",
+      "This C++ simulator models how an operating system schedules processes, manages memory, and coordinates access to shared resources.",
     architectureOverview:
       "Written in C++ to model OS-level resource allocation, process queues, and deterministic scheduling algorithms with low-overhead data structures.",
     highlights: [

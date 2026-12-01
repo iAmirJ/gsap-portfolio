@@ -12,10 +12,11 @@ const FILTERS: { label: string; value: FilterValue }[] = [
 ];
 
 export default function ProjectsSection() {
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 768px)").matches);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const media = window.matchMedia("(max-width: 768px)");
     const update = () => setIsMobile(media.matches);
+    update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
@@ -71,9 +72,14 @@ export default function ProjectsSection() {
               </div>
 
               <h3 className="swe-card-title">
-                <button type="button" className="swe-project-title-btn" onClick={() => setSelected(project)}>
+                <a className="swe-project-title-btn" href={`/projects/${project.id}`}
+                  onClick={(event) => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    setSelected(project);
+                  }}>
                   {project.title}
-                </button>
+                </a>
               </h3>
 
               <p className="mb-3" style={{ fontSize: "0.9rem", color: "var(--swe-text-secondary)" }}>

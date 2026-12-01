@@ -1,6 +1,7 @@
 import PortfolioCursor from "@/portfolio/PortfolioCursor";
-import { useEffect, useRef, useState } from "react";
-import PageMeta from "@/seo/PageMeta";
+import { useEffect, useRef } from "react";
+import PortfolioMeta from "@/seo/PortfolioMeta";
+import { usePortfolioTheme } from "@/portfolio/usePortfolioTheme";
 import "@/styles/portfolio.css";
 import Navbar from "@/portfolio/Navbar";
 import HeroSection from "@/portfolio/HeroSection";
@@ -12,25 +13,9 @@ import ContactSection from "@/portfolio/ContactSection";
 import PortfolioFooter from "@/portfolio/PortfolioFooter";
 
 export default function Home4Page() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window !== "undefined") {
-      const saved = window.localStorage.getItem("swe-portfolio-theme");
-      if (saved === "light" || saved === "dark") return saved;
-    }
-    return "light";
-  });
+  const { theme, toggleTheme } = usePortfolioTheme();
 
   const shellRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    document.documentElement.style.colorScheme = theme;
-    document.documentElement.setAttribute("data-bs-theme", theme);
-    try {
-      window.localStorage.setItem("swe-portfolio-theme", theme);
-    } catch {
-      // ignore storage errors
-    }
-  }, [theme]);
 
   useEffect(() => {
     const prefersReduced =
@@ -77,16 +62,9 @@ export default function Home4Page() {
     };
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
-
   return (
     <div ref={shellRef} className="swe-shell" data-swe-theme={theme}>
-      <PageMeta
-        title="Aamir Javed | AI/ML & Full-Stack Software Engineer"
-        description="Portfolio of Aamir Javed — AI/ML and Full-Stack Software Engineer specializing in GenAI, RAG Pipelines, LangGraph Agents, FastAPI, MERN, and Next.js architectures."
-      />
+      <PortfolioMeta />
       <PortfolioCursor />
       <div className="swe-bg-grid" aria-hidden="true" />
       <div className="swe-ambient-glow" aria-hidden="true" />

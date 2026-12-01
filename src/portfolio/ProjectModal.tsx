@@ -46,6 +46,7 @@ export default function ProjectModal({ project, onClose }: { project: ProjectIte
             <ul>{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
           </div>
           <aside>
+            <a href={`/projects/${project.id}`} className="swe-project-link">Open project page ↗</a>
             <h3>Tech Stack</h3>
             <div className="swe-tags">{project.tags.map((tag) => <span className="swe-tag" key={tag}>{tag}</span>)}</div>
           </aside>

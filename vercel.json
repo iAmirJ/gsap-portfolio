@@ -2,14 +2,43 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "rewrites": [
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "gsap-portfolio-nine-sooty.vercel.app"
+        }
+      ],
+      "destination": "https://amirj.vercel.app/:path*",
+      "permanent": true
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/index-4",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index-4-dark",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:page(index-dark|index-16|index-(?:[2356789]|1[0-5])(?:-dark)?|about-[1-3]|archive-[1-4]|contact-[12]|services-[123]|services-details|portfolio-[1-6]|portfolio-details-[1-6]|portfolio-(?:curtain|vista|cinema|horizontal|split|stack|zstack)|product-(?:archive|cart|checkout|details)|pricing|faqs|team|team-details|blog-details|coming-soon)",
+      "destination": "/template"
+    },
+    {
+      "source": "/blog-details/:slug",
+      "destination": "/template"
+    },
+    {
+      "source": "/portfolio-details-3/:slug",
+      "destination": "/template"
     }
   ]
 }
