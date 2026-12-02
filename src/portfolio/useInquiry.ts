@@ -1,3 +1,4 @@
+import { formatConversation, type ChatTurn } from "./chatTranscript";
 import { useRef, useState } from "react";
 
 const empty = { name: "", email: "", subject: "", message: "" };
@@ -17,13 +18,15 @@ export function useInquiry() {
     setErrorMsg("");
   }
 
-  async function send() {
+  async function send(conversation?: ChatTurn[]) {
     if (inFlight.current || status === "sent") return;
     inFlight.current = true;
     setStatus("sending");
     setErrorMsg("");
     try {
-      const body = JSON.stringify({ ...draft, subject: draft.subject.trim() || "Portfolio Inquiry" });
+      const body = JSON.stringify({ ...draft,
+        ...(conversation?.length ? { kind: "chatLead", message: draft.message + "\n\n" + formatConversation(conversation) } : {}),
+        subject: draft.subject.trim() || "Portfolio Inquiry" });
       if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
       const response = await fetch("/api/contact", {
         method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": attempt.current.key },

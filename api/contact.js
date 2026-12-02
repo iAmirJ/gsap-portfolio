@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     [name, email, message, subject].some((value) => typeof value !== "string") ||
     !name.trim() || !message.trim() || (!(lead && email === "") && !EMAIL_PATTERN.test(email.trim())) ||
     /[\r\n]/.test(email + name + subject) ||
-    name.length > 200 || email.length > 254 || subject.length > 300 || message.length > 10000
+    name.length > 200 || email.length > 254 || subject.length > 300 || message.length > (lead ? 150000 : 10000)
   ) {
     return res.status(400).json({ success: false, message: "Please provide a valid name, email, subject and message." });
   }

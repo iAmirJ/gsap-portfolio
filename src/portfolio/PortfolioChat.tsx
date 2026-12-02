@@ -1,3 +1,4 @@
+import { replyEmail, type ChatTurn as Turn } from "./chatTranscript";
 import { useChatLead } from "./useChatLead";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { clientFaq, explicitRequest, faqReply, likelyProjectInquiry } from "./clientFaq";
@@ -5,7 +6,6 @@ import { PROFILE, PROJECTS } from "./portfolioData";
 import type { Inquiry } from "./useInquiry";
 import "./chat.css";
 
-type Turn = { role: "assistant" | "user"; content: string };
 const emailPattern = /[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/i;
 const contactIntent = /\b(?:email aamir|contact aamir|send (?:a |my |an )?(?:message|inquiry|email)|(?:want|like|need) to (?:hire|contact|email) (?:you|him|aamir))\b/i;
 
@@ -74,8 +74,11 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     setMode("inquiry"); setEditing(false); setHint(""); setInput("");
   }
 
-  async function sendLead(email: string) {
-    if (await followUp.send(email)) {
+  async function sendLead(email: string, confirmation?: string) {
+    const conversation: Turn[] = confirmation && turns.at(-1)?.content !== confirmation
+      ? [...turns, { role: "user", content: confirmation }] : turns;
+    if (conversation !== turns) setTurns(conversation);
+    if (await followUp.send(email, conversation)) {
       setTurns(prev => [...prev, { role: "assistant", content: email
         ? "Your project inquiry has been submitted to Aamir. He can reply to " + email + "."
         : "Your project inquiry has been submitted to Aamir without a reply address." }]);
@@ -88,16 +91,17 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     if (!value || followUp.sending || (mode === "chat" && pending.current)) return;
     if (mode === "inquiry") {
       if (step === "review") return;
-      if (step === "email" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)) { setHint("Enter an email address where Aamir can reply."); return; }
-      update({ [step]: value }); setInput(""); setHint(""); return;
+      const fieldValue = step === "email" ? replyEmail(value) : value;
+      if (!fieldValue) { setHint("Enter an email address where Aamir can reply."); return; }
+      update({ [step]: fieldValue }); setInput(""); setHint(""); return;
     }
     if (followUp.sending) return;
-    const replyAddress = value.match(/^(?:(?:my email(?: address)? is|email(?: me)? at|reply to|mera email)\s*[:=]?\s*)?([^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,})[.!]?$/i)?.[1];
+    const replyAddress = replyEmail(value);
     if (followUp.lead && /^(?:please )?send(?: it| the brief)? without (?:an? |my )?(?:email|contact details)[.!]?$/i.test(value)) {
-      setInput(""); await sendLead(""); return;
+      setInput(""); await sendLead("", value); return;
     }
     if (followUp.lead && replyAddress) {
-      setInput(""); await sendLead(replyAddress); return;
+      setInput(""); await sendLead(replyAddress, value); return;
     }
     if (!explicitRequest(value) && ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || replyAddress)) { startInquiry(value); return; }
     await ask(value);
@@ -139,7 +143,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
           <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. Ask me a technology question or tell me what you’re building, and I can suggest how Aamir could help.</p>
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
           {followUp.lead && <div className="chat-bubble">
-            <p>I can email your project brief to Aamir. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
+            <p>I can email this conversation to Aamir so he has your project details. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
             <div className="chat-options">
               {followUp.lead.email && <button disabled={followUp.sending} onClick={() => void sendLead(followUp.lead!.email)}>Send with {followUp.lead.email}</button>}
               <button disabled={followUp.sending} onClick={() => void sendLead("")}>Send without email</button>
@@ -156,8 +160,9 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
         <button className="chat-back" onClick={() => { setMode("chat"); setInput(""); setHint(""); }}>← Back to chat</button>
         {status === "sent" ? <div role="status"><strong>Inquiry submitted</strong><p>Aamir can reply directly to {draft.email}.</p>
           <button className="chat-action" onClick={() => startInquiry()}>New inquiry</button></div>
-          : review ? <form onSubmit={e => { e.preventDefault(); void inquiry.send(); }}>
+          : review ? <form onSubmit={e => { e.preventDefault(); void inquiry.send(turns); }}>
             <strong>Review your inquiry</strong>
+            {turns.length > 0 && <p>Your conversation with the assistant will be included.</p>}
             <fieldset disabled={status === "sending"}><label>Name<input required maxLength={200} autoComplete="name" value={draft.name} onChange={e => { setEditing(true); update({ name: e.target.value }); }} /></label>
             <label>Reply email<input required type="email" maxLength={254} autoComplete="email" value={draft.email} onChange={e => { setEditing(true); update({ email: e.target.value }); }} /></label>
             <label>Message<textarea required maxLength={10000} rows={3} value={draft.message} onChange={e => { setEditing(true); update({ message: e.target.value }); }} /></label>
