@@ -1,3 +1,4 @@
+import { faqReply } from "../src/portfolio/clientFaq.js";
 import { PROFILE, PROJECTS, EXPERIENCES, SKILL_GROUPS } from "../src/portfolio/portfolioData.js";
 
 const facts = {
@@ -6,7 +7,7 @@ const facts = {
   experience: EXPERIENCES.map(({ company, role, period }) => ({ company, role, period })),
   skills: SKILL_GROUPS.map(group => group.items),
 };
-const instructions = "Answer prospective clients about Aamir in the language of the question. Use only these public portfolio facts. Keep answers under 90 words. Use plain text and exact project paths when relevant. For quotes, timelines, bookings, or missing details, suggest the Email Aamir button. You cannot send email or confirm an inquiry. Public portfolio: " + JSON.stringify(facts);
+const instructions = "Answer prospective clients about Aamir in the language of the question. Use only these public portfolio facts. Answer the specific question first. Use the conversation for follow-ups. You may explain technical concepts in your own words. Keep answers under 90 words. Use plain text and exact project paths when relevant. For quotes, timelines, bookings, or missing details, suggest the Email Aamir button. You cannot send email or confirm an inquiry. Public portfolio: " + JSON.stringify(facts);
 let retryAfter = 0;
 
 function json(body: object, status = 200) {
@@ -27,16 +28,20 @@ export default {
       messages.at(-1).role !== "user") return json({ error: "Invalid messages" }, 400);
 
     const project = PROJECTS.find(item => item.id === body.projectId);
-    const context = project ? instructions + " The visitor is on the project page for " + project.title + "." : instructions;
+    const reference = faqReply(messages.at(-1).content, messages.slice(0, -1), project?.id);
+    const context = [instructions, project && "Current project: " + project.title, "Related portfolio notes: " + reference].filter(Boolean).join("\n");
     const key = process.env.GROQ_API_KEY;
-    if (!key || Date.now() < retryAfter) return json({ mode: "faq" });
+    const fallback = (reason: string) => json({ mode: "faq", reason,
+      answer: reference.slice(0, 1200) });
+    if (!key?.trim()) return fallback("unconfigured");
+    if (Date.now() < retryAfter) return fallback("quota");
     try {
       const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
-        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        headers: { Authorization: "Bearer " + key.trim(), "Content-Type": "application/json" },
         signal: AbortSignal.timeout(9000),
         body: JSON.stringify({
-          model: "llama-3.1-8b-instant", temperature: 0.2, max_completion_tokens: 220,
+          model: "openai/gpt-oss-20b", temperature: 0.2, reasoning_effort: "low", max_completion_tokens: 640,
           messages: [{ role: "system", content: context }, ...messages.map(({ role, content }) => ({ role, content }))],
         }),
       });
@@ -44,12 +49,12 @@ export default {
         const seconds = Number(response.headers.get("retry-after")) || 60;
         retryAfter = Date.now() + Math.min(Math.max(seconds, 1), 3600) * 1000;
       }
-      if (!response.ok) return json({ mode: "faq" });
+      if (!response.ok) return fallback(response.status === 429 ? "quota" : [401, 403].includes(response.status) ? "access" : "provider");
       const answer = (await response.json()).choices?.[0]?.message?.content;
       return typeof answer === "string" && answer.trim()
-        ? json({ mode: "ai", answer: answer.trim().slice(0, 1200) }) : json({ mode: "faq" });
+        ? json({ mode: "ai", answer: answer.trim().slice(0, 1200) }) : fallback("empty");
     } catch {
-      return json({ mode: "faq" });
+      return fallback("unavailable");
     }
   },
 };

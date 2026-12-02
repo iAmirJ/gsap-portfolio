@@ -6,7 +6,7 @@ import "./chat.css";
 
 type Turn = { role: "assistant" | "user"; content: string };
 const emailPattern = /[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/i;
-const contactIntent = /\b(?:hire|email aamir|contact aamir|send (?:a |my |an )?(?:message|inquiry|email)|reach out|i (?:need|want|am looking for)|we (?:need|want|are looking for))\b/i;
+const contactIntent = /\b(?:email aamir|contact aamir|send (?:a |my |an )?(?:message|inquiry|email)|(?:want|like|need) to (?:hire|contact|email) (?:you|him|aamir))\b/i;
 
 function ChatText({ text }: { text: string }) {
   return <>{text.split(/((?:https:\/\/amirj\.vercel\.app)?\/projects\/[a-z0-9-]+)/g).map((part, i) => {
@@ -32,10 +32,31 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
   const step = !draft.name.trim() ? "name" : !draft.email.trim() || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(draft.email) ? "email" : !draft.message.trim() ? "message" : "review";
   const prompt = { name: "What name should Aamir use when he replies?", email: "Which email address should Aamir reply to?", message: "What would you like Aamir to know about your project or role?", review: "Review your inquiry" }[step];
 
-  useEffect(() => { if (open) panel.current?.focus(); }, [open]);
+  useEffect(() => { if (open) panel.current?.focus({ preventScroll: true }); }, [open]);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [open, turns, thinking, mode, step]);
 
-  function close() { setOpen(false); launcher.current?.focus(); }
+  useEffect(() => {
+    if (!open || !panel.current) return;
+    const root = panel.current.parentElement!;
+    const viewport = window.visualViewport;
+    function fit() {
+      const atEnd = log.current && log.current.scrollHeight - log.current.clientHeight - log.current.scrollTop < 8;
+      root.style.setProperty("--chat-visible-height", (viewport?.height ?? window.innerHeight) + "px");
+      root.style.setProperty("--chat-visible-top", (viewport?.offsetTop ?? 0) + "px");
+      if (atEnd && log.current) log.current.scrollTop = log.current.scrollHeight;
+    }
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
+    };
+  }, [open]);
+
+  function close() { setOpen(false); requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true })); }
   function startInquiry(brief = "") {
     if (status === "sent") inquiry.reset();
     const address = brief.match(emailPattern)?.[0];
@@ -51,10 +72,6 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     setMode("inquiry"); setEditing(false); setHint(""); setInput("");
   }
 
-  function quick(question: string) {
-    setTurns(prev => [...prev, { role: "user", content: question }, { role: "assistant", content: faqReply(question) }]);
-  }
-
   async function submit(event: FormEvent) {
     event.preventDefault();
     const value = input.trim();
@@ -65,16 +82,20 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
       update({ [step]: value }); setInput(""); setHint(""); return;
     }
     if ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || emailPattern.test(value)) { startInquiry(value); return; }
+    await ask(value);
+  }
+
+  async function ask(value: string) {
+    if (pending.current) return;
     const messages: Turn[] = [...turns, { role: "user", content: value }];
     setTurns(messages); setInput(""); pending.current = true; setThinking(true);
-    const aboutThisProject = projectId && /\b(?:this project|this app|this platform)\b/i.test(value);
-    let reply = faqReply(aboutThisProject ? projectId : value);
+    let reply = faqReply(value, turns, projectId);
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: messages.slice(-5), projectId }), signal: AbortSignal.timeout(12000) });
+        body: JSON.stringify({ messages: messages.slice(-5).map(m => ({ ...m, content: m.content.slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
       const data = response.ok ? await response.json() : null;
-      if (data?.mode === "ai" && typeof data.answer === "string") { reply = data.answer; setFaqMode(false); }
-      else setFaqMode(true);
+      if (typeof data?.answer === "string" && data.answer) reply = data.answer;
+      setFaqMode(data?.mode !== "ai");
     } catch { setFaqMode(true); }
     finally {
       setTurns(prev => [...prev, { role: "assistant", content: reply }]); pending.current = false; setThinking(false);
@@ -82,7 +103,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
   }
 
   const review = mode === "inquiry" && (editing || step === "review");
-  return <div className="portfolio-chat">
+  return <div className={open ? "portfolio-chat chat-open" : "portfolio-chat"}>
     {open && <section ref={panel} tabIndex={-1} id="portfolio-chat-panel" role="dialog" aria-label="Portfolio assistant"
       onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); close(); } }}>
       <header className="chat-header">
@@ -96,7 +117,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
           {thinking && <p className="chat-state">Thinking…</p>}
         </div>
-        <div className="chat-options">{clientFaq.map(f => <button disabled={thinking} key={f.short} onClick={() => quick(f.question)}>{f.short}</button>)}
+        <div className="chat-options">{clientFaq.map(f => <button disabled={thinking} key={f.short} onClick={() => void ask(f.question)}>{f.short}</button>)}
           <button className="chat-contact" onClick={() => startInquiry()}>Email Aamir ↗</button></div>
       </> : <div className="chat-inquiry">
         <button className="chat-back" onClick={() => { setMode("chat"); setInput(""); setHint(""); }}>← Back to chat</button>
@@ -124,7 +145,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     <button type="button" className="chat-launcher" aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
       aria-expanded={open} aria-controls={open ? "portfolio-chat-panel" : undefined} ref={launcher} onClick={() => open ? close() : setOpen(true)}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {open ? <path d="m6 6 12 12M18 6 6 18"/> : <><path d="M20.5 11.5c0 4.5-3.8 8-8.5 8a10 10 0 0 1-3.4-.6L4 20l1.1-4a7.6 7.6 0 0 1-1.6-4.5c0-4.5 3.8-8 8.5-8s8.5 3.5 8.5 8Z"/><path d="M8.5 10.1h7M8.5 13.4h4"/></>}
+        {open ? <path d="m6 6 12 12M18 6 6 18"/> : <g data-icon="robot"><path d="M12 6V3m-8 9H2m20 0h-2"/><rect x="4" y="6" width="16" height="14" rx="4"/><circle cx="8.5" cy="12" r="1" fill="currentColor"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/><path d="M9.5 16h5"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/></g>}
       </svg>
     </button>
   </div>;

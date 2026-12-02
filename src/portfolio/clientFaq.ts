@@ -1,4 +1,4 @@
-import { PROJECTS } from "./portfolioData";
+import { CERTIFICATIONS, EXPERIENCES, PROFILE, PROJECTS } from "./portfolioData.js";
 
 export const clientFaq = [
   { question: "What kind of software does Aamir build?", short: "Skills", keywords: /skill|stack|technolog|build|service/i,
@@ -9,12 +9,62 @@ export const clientFaq = [
     answer: "Aamir is based in Pakistan and is open to remote work, full-time roles, and relocation. Send your project scope and target date through the chat or contact form so he can reply by email.", links: [] },
 ];
 
-export function faqReply(question: string) {
+type Turn = { role: string; content: string };
+
+const projectAliases: Record<string, string[]> = {
+  "videomind": ["vidiomind", "video mind"],
+  "jashn-pk": ["jashn", "jashan"],
+  "mgc-sales": ["mgc", "sales assistant"],
+  "eco-csr": ["eco csr"],
+  "book-rag": ["book analyzer", "book analyser"],
+  "cohort9-mern": ["notes app", "cohort 9"],
+  "django-aws-app": ["django app", "django cloud"],
+  "personal-portfolio-ts": ["typescript portfolio"],
+  "os-cpp-project": ["scheduling sim", "kernel simulator"],
+};
+
+function namedProject(text: string) {
+  return PROJECTS.find(p => [p.id, p.title.split(" — ")[0], ...(projectAliases[p.id] ?? [])]
+    .some(label => text.includes(label.toLowerCase())));
+}
+
+export function faqReply(question: string, history: Turn[] = [], projectId?: string) {
   const text = question.toLowerCase();
-  const project = PROJECTS.find(p => text.includes(p.id) || text.includes(p.title.split(" — ")[0].toLowerCase()) ||
-    (p.id === "jashn-pk" && text.includes("jashn")));
-  if (project) return project.summary + "\n/projects/" + project.id;
-  const faq = clientFaq.find(f => f.short.toLowerCase() === text || f.keywords.test(text));
+  const employer = EXPERIENCES.find(e => text.includes(e.company.split(" ")[0].toLowerCase()));
+  if (employer) return [employer.role + " at " + employer.company + " (" + employer.period + ").", ...employer.points].join(" ");
+  if (/certif|credential|course/.test(text)) return CERTIFICATIONS.map(c => c.title + " — " + c.issuer).join("\n");
+  if (/experience|internship|career|worked (?:at|for)|previous roles/.test(text)) {
+    return EXPERIENCES.map(e => e.role + " at " + e.company + " (" + e.period + ")").join("\n");
+  }
+  const tech = /stack|built with|tools|technolog|framework/.test(text);
+  const architecture = /how|architecture|pipeline|implementation|kaise|kais[ae]y|process/.test(text);
+  const followUp = tech || architecture || /\b(it|that|this|its|isme|iska|uska|iski|uski)\b/.test(text);
+  let project = namedProject(text);
+  if (!project && followUp) {
+    for (const turn of history.slice(-4).reverse()) {
+      if (turn.role !== "user") continue;
+      project = namedProject(turn.content.toLowerCase());
+      if (project) break;
+    }
+    project ??= PROJECTS.find(p => p.id === projectId);
+  }
+  if (project) {
+    let answer = project.summary;
+    if (tech) answer = project.title + " uses " + project.tags.join(", ") + ".";
+    else if (architecture) answer = project.architectureOverview;
+    else if (/feature|highlight|deliverable/.test(text)) answer = project.highlights.join("\n");
+    else if (/source|github|repo/.test(text)) answer = project.githubUrl ?? "A public source repository is not listed for this project.";
+    return answer + "\n/projects/" + project.id;
+  }
+  if (/\brag\b/.test(text) && /what is|explain|kya|mean|how does/.test(text)) {
+    return "Retrieval-augmented generation (RAG) looks up relevant passages before a model writes an answer. For example, Aamir’s Book Analyzer retrieves passages from book chapters so readers can check an answer against its source.\n/projects/book-rag";
+  }
+  const matches = PROJECTS.filter(p => p.tags.some(tag => text.includes(tag.toLowerCase())));
+  if (matches.length) return matches.slice(0, 3).map(p => p.summary + "\n/projects/" + p.id).join("\n\n");
+  if (/where|based|location|kahan/.test(text)) return "Aamir is based in " + PROFILE.location + ". " + PROFILE.availability + ".";
+  if (/who is|introduce|about aamir|kaun/.test(text)) return PROFILE.bio;
+  const faq = clientFaq.find(f => f.question.toLowerCase() === text || f.short.toLowerCase() === text) ??
+    clientFaq.find(f => f.keywords.test(text));
   if (faq) return [faq.answer, ...faq.links.map(id => "/projects/" + id)].join("\n");
-  return "I can help with Aamir’s skills, projects, and availability. Choose a topic below or use Email Aamir to discuss your question directly.";
+  return "I couldn’t find that detail in Aamir’s published portfolio. You can ask about a specific project, employer, or technology, or use Email Aamir to ask him directly.";
 }

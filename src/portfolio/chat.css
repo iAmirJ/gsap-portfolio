@@ -28,3 +28,20 @@
 .client-question summary { font-weight: 650; cursor: pointer; }
 .client-question p { margin: 10px 0 2px; max-width: 75ch; color: var(--swe-text-secondary); }
 .client-question a { display: inline-block; margin: 6px 12px 0 0; }
+
+@media (max-width: 768px), (hover: none) and (max-height: 600px) {
+  .portfolio-chat.chat-open {
+    --chat-edge: 8px;
+    --chat-height: min(490px, calc(var(--chat-visible-height, 100dvh) - 2 * var(--chat-edge) - env(safe-area-inset-bottom)));
+    top: calc(var(--chat-visible-top, 0px) + var(--chat-visible-height, 100dvh) - var(--chat-height) - var(--chat-edge) - env(safe-area-inset-bottom));
+    bottom: auto;
+    right: max(var(--chat-edge), env(safe-area-inset-right));
+  }
+  .chat-open #portfolio-chat-panel { height: var(--chat-height); width: min(390px, calc(100vw - 16px)); margin: 0; }
+  .chat-open .chat-launcher { display: none; }
+  .chat-header, .chat-options, .chat-composer { flex: none; }
+  .chat-header { padding: 4px 10px; }
+  .chat-options { flex-wrap: nowrap; overflow-x: auto; padding: 4px 8px; }
+  .chat-options button { flex: none; }
+  .chat-composer { padding: 6px 8px; }
+}
