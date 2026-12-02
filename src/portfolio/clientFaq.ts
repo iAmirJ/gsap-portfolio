@@ -20,7 +20,7 @@ export function greetingReply(value: string) {
 }
 
 export function likelyProjectInquiry(value: string) {
-  return !explicitRequest(value) && /\b(?:we need|our (?:team|company|store)|my business|i need|looking to hire)\b/i.test(value) &&
+  return !explicitRequest(value) && /\b(?:we (?:need|run|own|operate)|our (?:team|company|store|business)|my business|i need|looking to hire|(?:can|could) (?:aamir|you) (?:build|develop|help) (?:it|this|us))\b/i.test(value) &&
     /\b(?:crm|website|app|automation|platform|chatbot|dashboard|developer)\b/i.test(value);
 }
 

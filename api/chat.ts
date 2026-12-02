@@ -85,6 +85,9 @@ export default {
           typeof result.answer !== "string" || !result.answer.trim() || explicitRequest(result.answer)) return redirect();
       const leadMessages = result.topic === "project_help" && Array.isArray(result.leadMessages)
         ? result.leadMessages.filter((i: number) => Number.isInteger(i) && messages[i]?.role === "user") : [];
+      if (!leadMessages.length && ["technology", "project_help"].includes(result.topic) && likelyProjectInquiry(last)) {
+        leadMessages.push(messages.length - 1);
+      }
       return json({ mode: "ai", answer: result.answer.trim().slice(0, 1200), leadMessages });
     } catch {
       return fallback("unavailable");
