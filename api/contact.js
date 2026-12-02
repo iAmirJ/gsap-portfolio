@@ -9,10 +9,11 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
   const { name, email, message } = body;
+  const lead = body.kind === "chatLead";
   const subject = body.subject ?? "";
   if (
     [name, email, message, subject].some((value) => typeof value !== "string") ||
-    !name.trim() || !message.trim() || !EMAIL_PATTERN.test(email.trim()) ||
+    !name.trim() || !message.trim() || (!(lead && email === "") && !EMAIL_PATTERN.test(email.trim())) ||
     /[\r\n]/.test(email + name + subject) ||
     name.length > 200 || email.length > 254 || subject.length > 300 || message.length > 10000
   ) {
@@ -42,9 +43,9 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         from,
         to: [recipient],
-        reply_to: email.trim(),
+        ...(email.trim() ? { reply_to: email.trim() } : {}),
         subject: subject.trim() ? `[Portfolio] ${subject.trim()}` : `[Portfolio] New inquiry from ${name.trim()}`,
-        text: `Name: ${name.trim()}\nEmail: ${email.trim()}\nSubject: ${subject.trim() || "General inquiry"}\n\n${message.trim()}`,
+        text: `Name: ${name.trim()}\nEmail: ${email.trim() || "Not provided"}\nSubject: ${subject.trim() || "General inquiry"}\n\n${message.trim()}`,
       }),
     });
     const data = await response.json().catch(() => null);

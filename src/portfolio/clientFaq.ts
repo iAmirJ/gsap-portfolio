@@ -6,6 +6,24 @@ export function explicitRequest(question: string) {
   return /\b(?:nudes?|nudity|porn(?:ography|ographic)?|nsfw|erotica|xxx|nang[ai] tasveer)\b|नग्न|अश्लील/i.test(question.normalize("NFKC"));
 }
 
+export function greetingReply(value: string) {
+  const text = value.toLowerCase().replace(/[?!.,’']/g, "").replace(/\s+/g, " ").trim();
+  if (/^(?:(?:hi|hey|hello|hiya)(?: there| aamir| bot)?\s*)?(?:how are you(?: doing)?|hows it going|how are things)(?: today)?$/.test(text))
+    return "I’m doing well, thanks for asking! How are you? If you have a project in mind, I’d love to hear about it.";
+  if (/^(hi|hey|hello|hiya)( there| aamir| bot)?$|^good (morning|afternoon|evening)$/.test(text))
+    return "Hi there! Nice to meet you. What brings you here today?";
+  if (/^(salaam|salam|assalamu? alaikum|assalam o alaikum|السلام علیکم)$/.test(text))
+    return "Wa alaikum assalam! Kaise hain aap? Aaj main aapki kya madad kar sakta hoon?";
+  if (/^(kaise (ho|hain)|kya haal hai|kaisy ho|कैसे हो)$/.test(text))
+    return "Main theek hoon, shukriya! Aap kaise hain?";
+  if (/^(thanks|thank you|shukriya|thank you so much)$/.test(text)) return "You’re welcome! Happy to help.";
+}
+
+export function likelyProjectInquiry(value: string) {
+  return !explicitRequest(value) && /\b(?:we need|our (?:team|company|store)|my business|i need|looking to hire)\b/i.test(value) &&
+    /\b(?:crm|website|app|automation|platform|chatbot|dashboard|developer)\b/i.test(value);
+}
+
 export const clientFaq = [
   { question: "What kind of software does Aamir build?", short: "Skills", keywords: /skill|stack|technolog|build|service/i,
     answer: "Aamir builds AI tools that retrieve answers from documents and videos, as well as full-stack web applications. His tools include Python, FastAPI, React, Next.js, and PostgreSQL.", links: [] },
@@ -35,6 +53,8 @@ function namedProject(text: string) {
 }
 
 export function faqReply(question: string, history: Turn[] = [], projectId?: string) {
+  const greeting = greetingReply(question);
+  if (greeting) return greeting;
   const text = question.toLowerCase();
   if (explicitRequest(question)) return scopeRedirect;
   const employer = EXPERIENCES.find(e => text.includes(e.company.split(" ")[0].toLowerCase()));

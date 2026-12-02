@@ -1,5 +1,6 @@
+import { useChatLead } from "./useChatLead";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { clientFaq, explicitRequest, faqReply } from "./clientFaq";
+import { clientFaq, explicitRequest, faqReply, likelyProjectInquiry } from "./clientFaq";
 import { PROFILE, PROJECTS } from "./portfolioData";
 import type { Inquiry } from "./useInquiry";
 import "./chat.css";
@@ -21,7 +22,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
-  const [faqMode, setFaqMode] = useState(false);
+  const followUp = useChatLead();
   const [hint, setHint] = useState("");
   const [editing, setEditing] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -69,19 +70,36 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
       ...(!draft.subject || status === "sent" ? { subject: projectId ? "Inquiry about " + (PROJECTS.find(p => p.id === projectId)?.title ?? projectId) : "Portfolio Inquiry" } : {}),
     };
     update(fields);
+    followUp.dismiss();
     setMode("inquiry"); setEditing(false); setHint(""); setInput("");
+  }
+
+  async function sendLead(email: string) {
+    if (await followUp.send(email)) {
+      setTurns(prev => [...prev, { role: "assistant", content: email
+        ? "Your project inquiry has been submitted to Aamir. He can reply to " + email + "."
+        : "Your project inquiry has been submitted to Aamir without a reply address." }]);
+    }
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const value = input.trim();
-    if (!value || (mode === "chat" && pending.current)) return;
+    if (!value || followUp.sending || (mode === "chat" && pending.current)) return;
     if (mode === "inquiry") {
       if (step === "review") return;
       if (step === "email" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)) { setHint("Enter an email address where Aamir can reply."); return; }
       update({ [step]: value }); setInput(""); setHint(""); return;
     }
-    if (!explicitRequest(value) && ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || emailPattern.test(value))) { startInquiry(value); return; }
+    if (followUp.sending) return;
+    const replyAddress = value.match(/^(?:(?:my email(?: address)? is|email(?: me)? at|reply to|mera email)\s*[:=]?\s*)?([^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,})[.!]?$/i)?.[1];
+    if (followUp.lead && /^(?:please )?send(?: it| the brief)? without (?:an? |my )?(?:email|contact details)[.!]?$/i.test(value)) {
+      setInput(""); await sendLead(""); return;
+    }
+    if (followUp.lead && replyAddress) {
+      setInput(""); await sendLead(replyAddress); return;
+    }
+    if (!explicitRequest(value) && ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || replyAddress)) { startInquiry(value); return; }
     await ask(value);
   }
 
@@ -90,31 +108,46 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     const messages: Turn[] = [...turns, { role: "user", content: value }];
     setTurns(messages); setInput(""); pending.current = true; setThinking(true);
     let reply = faqReply(value, turns, projectId);
+    const recent = messages.slice(-5);
+    let queries = likelyProjectInquiry(value) ? [value] : [];
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: messages.slice(-5).map(m => ({ ...m, content: m.content.slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
+        body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: m.content.replace(/[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/gi, "[email supplied]").slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
       const data = response.ok ? await response.json() : null;
       if (typeof data?.answer === "string" && data.answer) reply = data.answer;
-      setFaqMode(!data || data.mode === "faq");
-    } catch { setFaqMode(true); }
+      if (data) queries = Array.isArray(data.leadMessages)
+        ? recent.filter((m, i) => m.role === "user" && data.leadMessages.includes(i)).map(m => m.content) : [];
+
+    } catch { /* The local FAQ and project inquiry still work offline. */ }
     finally {
+      followUp.offer(queries, projectId);
       setTurns(prev => [...prev, { role: "assistant", content: reply }]); pending.current = false; setThinking(false);
     }
   }
 
   const review = mode === "inquiry" && (editing || step === "review");
   return <div className={open ? "portfolio-chat chat-open" : "portfolio-chat"}>
-    {open && <section ref={panel} tabIndex={-1} id="portfolio-chat-panel" role="dialog" aria-label="Portfolio assistant"
+    {open && <section ref={panel} tabIndex={-1} id="portfolio-chat-panel" role="dialog" aria-label="Aamir’s Assistant"
       onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); close(); } }}>
       <header className="chat-header">
         <img src="/assets/imgs/aamir-avatar.jpg" width="38" height="38" alt="" />
-        <div><strong>Aamir’s portfolio</strong><small>{mode === "inquiry" ? "Project inquiry" : faqMode ? "FAQ assistant" : "Portfolio assistant"}</small></div>
+        <div><strong>Aamir’s Assistant</strong><small>{mode === "inquiry" ? "Project inquiry" : "AI Bot"}</small></div>
         <button type="button" onClick={close} aria-label="Close chat">×</button>
       </header>
       {mode === "chat" ? <>
         <div className="chat-log" role="log" ref={log} aria-label="Conversation" aria-live="polite">
           <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. Ask me a technology question or tell me what you’re building, and I can suggest how Aamir could help.</p>
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
+          {followUp.lead && <div className="chat-bubble">
+            <p>I can email your project brief to Aamir. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
+            <div className="chat-options">
+              {followUp.lead.email && <button disabled={followUp.sending} onClick={() => void sendLead(followUp.lead!.email)}>Send with {followUp.lead.email}</button>}
+              <button disabled={followUp.sending} onClick={() => void sendLead("")}>Send without email</button>
+              <button disabled={followUp.sending} onClick={followUp.dismiss}>Keep chatting</button>
+            </div>
+            {followUp.sending && <small role="status">Sending your brief…</small>}
+            {followUp.error && <small role="alert">{followUp.error}</small>}
+          </div>}
           {thinking && <p className="chat-state">Thinking…</p>}
         </div>
         <div className="chat-options">{clientFaq.map(f => <button disabled={thinking} key={f.short} onClick={() => void ask(f.question)}>{f.short}</button>)}
@@ -138,7 +171,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
           maxLength={mode === "chat" ? 1200 : step === "name" ? 200 : step === "email" ? 254 : 10000}
           type={mode === "inquiry" && step === "email" ? "email" : "text"}
           placeholder={mode === "chat" ? "Ask a question…" : "Your " + step + "…"} required />
-        <button type="submit" aria-label="Send chat reply" disabled={(mode === "chat" && thinking) || !input.trim()}>↑</button>
+        <button type="submit" aria-label="Send chat reply" disabled={followUp.sending || (mode === "chat" && thinking) || !input.trim()}>↑</button>
         {hint && <small role="alert">{hint}</small>}
       </form>}
     </section>}

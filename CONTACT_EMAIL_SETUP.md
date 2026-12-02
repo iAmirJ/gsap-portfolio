@@ -21,3 +21,5 @@ Check Resend email logs for delivery or rejection details after a production tes
 The homepage and project pages share a chat widget. For AI answers, create a key in the [Groq Console](https://console.groq.com/keys) on the Free plan. Set `GROQ_API_KEY` in Vercel under the project's **Settings → Environment Variables → Production**, then redeploy. Keep this key server-side.
 
 The chat uses local portfolio FAQs when the key is missing, the free quota is exhausted, or the provider is unavailable. Visitors can review and send their inquiry from chat using the same Resend configuration as the contact form. Inquiry fields are collected in the browser and submitted to `/api/contact`. Resend sets the visitor's email as Reply-To.
+
+When a visitor describes a real project, the assistant offers to forward the original project details and inquiry time (Asia/Karachi). Replying with an email address submits the brief. Visitors can also send without an address or keep chatting. An anonymous brief omits Reply-To.
