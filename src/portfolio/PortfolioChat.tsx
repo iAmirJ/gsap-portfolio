@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { clientFaq, faqReply } from "./clientFaq";
+import { clientFaq, explicitRequest, faqReply } from "./clientFaq";
 import { PROFILE, PROJECTS } from "./portfolioData";
 import type { Inquiry } from "./useInquiry";
 import "./chat.css";
@@ -81,7 +81,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
       if (step === "email" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)) { setHint("Enter an email address where Aamir can reply."); return; }
       update({ [step]: value }); setInput(""); setHint(""); return;
     }
-    if ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || emailPattern.test(value)) { startInquiry(value); return; }
+    if (!explicitRequest(value) && ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || emailPattern.test(value))) { startInquiry(value); return; }
     await ask(value);
   }
 
@@ -95,7 +95,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
         body: JSON.stringify({ messages: messages.slice(-5).map(m => ({ ...m, content: m.content.slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
       const data = response.ok ? await response.json() : null;
       if (typeof data?.answer === "string" && data.answer) reply = data.answer;
-      setFaqMode(data?.mode !== "ai");
+      setFaqMode(!data || data.mode === "faq");
     } catch { setFaqMode(true); }
     finally {
       setTurns(prev => [...prev, { role: "assistant", content: reply }]); pending.current = false; setThinking(false);
@@ -113,7 +113,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
       </header>
       {mode === "chat" ? <>
         <div className="chat-log" role="log" ref={log} aria-label="Conversation" aria-live="polite">
-          <p className="chat-bubble">Hi! Ask about Aamir’s projects and skills, or send him a project brief.</p>
+          <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. Ask me a technology question or tell me what you’re building, and I can suggest how Aamir could help.</p>
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
           {thinking && <p className="chat-state">Thinking…</p>}
         </div>

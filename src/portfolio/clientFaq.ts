@@ -1,5 +1,11 @@
 import { CERTIFICATIONS, EXPERIENCES, PROFILE, PROJECTS } from "./portfolioData.js";
 
+export const scopeRedirect = "I’m Aamir’s personal assistant. I can answer technology questions, explain his projects, or help you explore how he could contribute to yours. What are you working on?";
+
+export function explicitRequest(question: string) {
+  return /\b(?:nudes?|nudity|porn(?:ography|ographic)?|nsfw|erotica|xxx|nang[ai] tasveer)\b|नग्न|अश्लील/i.test(question.normalize("NFKC"));
+}
+
 export const clientFaq = [
   { question: "What kind of software does Aamir build?", short: "Skills", keywords: /skill|stack|technolog|build|service/i,
     answer: "Aamir builds AI tools that retrieve answers from documents and videos, as well as full-stack web applications. His tools include Python, FastAPI, React, Next.js, and PostgreSQL.", links: [] },
@@ -30,6 +36,7 @@ function namedProject(text: string) {
 
 export function faqReply(question: string, history: Turn[] = [], projectId?: string) {
   const text = question.toLowerCase();
+  if (explicitRequest(question)) return scopeRedirect;
   const employer = EXPERIENCES.find(e => text.includes(e.company.split(" ")[0].toLowerCase()));
   if (employer) return [employer.role + " at " + employer.company + " (" + employer.period + ").", ...employer.points].join(" ");
   if (/certif|credential|course/.test(text)) return CERTIFICATIONS.map(c => c.title + " — " + c.issuer).join("\n");
@@ -59,12 +66,16 @@ export function faqReply(question: string, history: Turn[] = [], projectId?: str
   if (/\brag\b/.test(text) && /what is|explain|kya|mean|how does/.test(text)) {
     return "Retrieval-augmented generation (RAG) looks up relevant passages before a model writes an answer. For example, Aamir’s Book Analyzer retrieves passages from book chapters so readers can check an answer against its source.\n/projects/book-rag";
   }
+  if (/\b(app|website|dashboard|crm|platform|chatbot|pipeline|automation)\b/.test(text) &&
+      /\b(my|our|we need|i need|can aamir|can he|mera|meri|hamara)\b/.test(text)) {
+    return "Aamir can help design the data model, build APIs, and connect them to a web interface. His Jashn.pk work connects customer inquiries with a CRM. Which workflow would you like to build first?\n/projects/jashn-pk";
+  }
   const matches = PROJECTS.filter(p => p.tags.some(tag => text.includes(tag.toLowerCase())));
   if (matches.length) return matches.slice(0, 3).map(p => p.summary + "\n/projects/" + p.id).join("\n\n");
-  if (/where|based|location|kahan/.test(text)) return "Aamir is based in " + PROFILE.location + ". " + PROFILE.availability + ".";
-  if (/who is|introduce|about aamir|kaun/.test(text)) return PROFILE.bio;
+  if (/^(?:location|based where)[?!. ]*$/.test(text) || /(?:aamir|you|he|aap|woh).*(?:based|located|kahan)|(?:where|kahan).*(?:aamir|you|he\b|aap)/.test(text)) return "Aamir is based in " + PROFILE.location + ". " + PROFILE.availability + ".";
+  if (/who (?:is aamir|are you)|introduce (?:aamir|yourself)|about aamir|aamir (?:kaun|kon)/.test(text)) return PROFILE.bio;
   const faq = clientFaq.find(f => f.question.toLowerCase() === text || f.short.toLowerCase() === text) ??
     clientFaq.find(f => f.keywords.test(text));
   if (faq) return [faq.answer, ...faq.links.map(id => "/projects/" + id)].join("\n");
-  return "I couldn’t find that detail in Aamir’s published portfolio. You can ask about a specific project, employer, or technology, or use Email Aamir to ask him directly.";
+  return scopeRedirect;
 }
