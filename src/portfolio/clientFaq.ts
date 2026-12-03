@@ -52,11 +52,34 @@ function namedProject(text: string) {
     .some(label => text.includes(label.toLowerCase())));
 }
 
+const definitions: Record<string, string> = {
+  python: "Python is a general-purpose programming language known for its readable syntax. People use it to automate tasks, build web APIs, and analyze data. For example, a Python script can read a spreadsheet and calculate monthly sales totals.",
+  javascript: "JavaScript is a programming language that makes web pages interactive. For example, it can update a shopping cart as you add items. It also runs on servers using runtimes such as Node.js.",
+  typescript: "TypeScript adds static type checking to JavaScript. For example, it can flag a call that passes text to a function expecting a number before the code runs.",
+  react: "React is a JavaScript library for building user interfaces from reusable components. When data changes, React updates the affected parts of the interface.",
+  "node.js": "Node.js is a runtime for running JavaScript outside the browser. A common use is a web server that receives a request, queries a database, and returns JSON.",
+  fastapi: "FastAPI is a Python framework for building web APIs. It uses type annotations to validate request data and generate interactive API documentation.",
+  sql: "SQL is a language for querying and updating relational databases. For example, a SELECT query can find the orders placed by one customer.",
+  postgresql: "PostgreSQL is a relational database system. It stores data in tables and lets you use SQL to query, join, and update records.",
+  api: "An API is an interface through which one piece of software requests data or actions from another. For example, a weather app can request a forecast from a weather service’s API.",
+  rag: "Retrieval-augmented generation (RAG) retrieves relevant source material and gives it to a language model as context for its answer. For example, a support bot can look up the return policy before answering a refund question.",
+  ai: "Artificial intelligence (AI) refers to systems that perform tasks such as recognizing speech, predicting outcomes, or generating text.",
+};
+
+export function basicDefinition(question: string) {
+  const text = question.toLowerCase().trim().replace(/[?!.]+$/, "").trim();
+  const match = text.match(/^(?:what is|what's|define|explain|tell me about)\s+(.+)$/);
+  const term = (match?.[1] ?? text).replace(/^(?:a|an|the)\s+/, "").replace(/\s+(?:programming language|in simple terms|in simple words)$/, "").trim();
+  return Object.hasOwn(definitions, term) ? definitions[term] : undefined;
+}
+
 export function faqReply(question: string, history: Turn[] = [], projectId?: string) {
   const greeting = greetingReply(question);
   if (greeting) return greeting;
   const text = question.toLowerCase();
   if (explicitRequest(question)) return scopeRedirect;
+  const definition = basicDefinition(question);
+  if (definition) return definition;
   const employer = EXPERIENCES.find(e => text.includes(e.company.split(" ")[0].toLowerCase()));
   if (employer) return [employer.role + " at " + employer.company + " (" + employer.period + ").", ...employer.points].join(" ");
   if (/certif|credential|course/.test(text)) return CERTIFICATIONS.map(c => c.title + " — " + c.issuer).join("\n");
@@ -91,7 +114,7 @@ export function faqReply(question: string, history: Turn[] = [], projectId?: str
     return "Aamir can help design the data model, build APIs, and connect them to a web interface. His Jashn.pk work connects customer inquiries with a CRM. Which workflow would you like to build first?\n/projects/jashn-pk";
   }
   const matches = PROJECTS.filter(p => p.tags.some(tag => text.includes(tag.toLowerCase())));
-  if (matches.length) return matches.slice(0, 3).map(p => p.summary + "\n/projects/" + p.id).join("\n\n");
+  if (matches.length && /\b(projects?|portfolio|repositories|repos|case studies|experience|examples of (?:his|your) work)\b/i.test(text)) return matches.slice(0, 3).map(p => p.summary + "\n/projects/" + p.id).join("\n\n");
   if (/^(?:location|based where)[?!. ]*$/.test(text) || /(?:aamir|you|he|aap|woh).*(?:based|located|kahan)|(?:where|kahan).*(?:aamir|you|he\b|aap)/.test(text)) return "Aamir is based in " + PROFILE.location + ". " + PROFILE.availability + ".";
   if (/who (?:is aamir|are you)|introduce (?:aamir|yourself)|about aamir|aamir (?:kaun|kon)/.test(text)) return PROFILE.bio;
   const faq = clientFaq.find(f => f.question.toLowerCase() === text || f.short.toLowerCase() === text) ??
