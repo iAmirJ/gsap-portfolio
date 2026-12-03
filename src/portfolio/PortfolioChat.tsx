@@ -1,4 +1,4 @@
-import { replyEmail, type ChatTurn as Turn } from "./chatTranscript";
+import { accompanyingText, messageAddresses, redactAddresses, replyEmail, type ChatTurn as Turn } from "./chatTranscript";
 import { useChatLead } from "./useChatLead";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { clientFaq, explicitRequest, faqReply, likelyProjectInquiry } from "./clientFaq";
@@ -74,10 +74,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     setMode("inquiry"); setEditing(false); setHint(""); setInput("");
   }
 
-  async function sendLead(email: string, confirmation?: string) {
-    const conversation: Turn[] = confirmation && turns.at(-1)?.content !== confirmation
-      ? [...turns, { role: "user", content: confirmation }] : turns;
-    if (conversation !== turns) setTurns(conversation);
+  async function sendLead(email: string, conversation = turns) {
     if (await followUp.send(email, conversation)) {
       setTurns(prev => [...prev, { role: "assistant", content: email
         ? "Your project inquiry has been submitted to Aamir. He can reply to " + email + "."
@@ -98,35 +95,55 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     if (followUp.sending) return;
     const replyAddress = replyEmail(value);
     if (followUp.lead && /^(?:please )?send(?: it| the brief)? without (?:an? |my )?(?:email|contact details)[.!]?$/i.test(value)) {
-      setInput(""); await sendLead("", value); return;
+      const conversation: Turn[] = [...turns, { role: "user", content: value }];
+      setTurns(conversation); setInput(""); await sendLead("", conversation); return;
     }
-    if (followUp.lead && replyAddress) {
-      setInput(""); await sendLead(replyAddress, value); return;
+    if (followUp.lead) {
+      const addresses = messageAddresses(value);
+      if (addresses.length) {
+        const question = accompanyingText(value);
+        const conversation: Turn[] = [...turns, { role: "user", content: value }];
+        setInput("");
+        const transcript = question ? await ask(value, question) : conversation;
+        if (!transcript) return;
+        setTurns(transcript);
+        if (addresses.length === 1) await sendLead(addresses[0], transcript);
+        else setTurns([...transcript, { role: "assistant", content: "Which one of those email addresses should Aamir reply to?" }]);
+        return;
+      }
     }
     if (!explicitRequest(value) && ((contactIntent.test(value) && !/\b(?:know|learn|see|understand) (?:more |about )/i.test(value)) || replyAddress)) { startInquiry(value); return; }
     await ask(value);
   }
 
-  async function ask(value: string) {
-    if (pending.current) return;
+  async function ask(value: string, question = value) {
+    if (pending.current || followUp.sending) return;
     const messages: Turn[] = [...turns, { role: "user", content: value }];
-    setTurns(messages); setInput(""); pending.current = true; setThinking(true);
-    let reply = faqReply(value, turns, projectId);
-    const recent = messages.slice(-5);
+    setInput("");
+    if (/^(?:projects|which projects can i explore)[?.!]*$/i.test(question.trim())) {
+      const links = PROJECTS.map(project => "/projects/" + project.id);
+      const transcript: Turn[] = [...messages, { role: "assistant", content: ["Explore Aamir’s project pages:", ...links].join("\n") }];
+      setTurns(transcript);
+      return transcript;
+    }
+    setTurns(messages); pending.current = true; setThinking(true);
+    let reply = faqReply(question, turns, projectId);
+    const recent: Turn[] = [...turns.slice(-4), { role: "user", content: question }];
     let queries = likelyProjectInquiry(value) ? [value] : [];
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: m.content.replace(/[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/gi, "[email supplied]").slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
+        body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: redactAddresses(m.content).slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
       const data = response.ok ? await response.json() : null;
       if (typeof data?.answer === "string" && data.answer) reply = data.answer;
       if (data) queries = Array.isArray(data.leadMessages)
         ? recent.filter((m, i) => m.role === "user" && data.leadMessages.includes(i)).map(m => m.content) : [];
 
     } catch { /* The local FAQ and project inquiry still work offline. */ }
-    finally {
-      followUp.offer(queries, projectId);
-      setTurns(prev => [...prev, { role: "assistant", content: reply }]); pending.current = false; setThinking(false);
-    }
+    finally { pending.current = false; setThinking(false); }
+    const transcript: Turn[] = [...messages, { role: "assistant", content: reply }];
+    followUp.offer(queries, projectId);
+    setTurns(transcript);
+    return transcript;
   }
 
   const review = mode === "inquiry" && (editing || step === "review");
@@ -145,17 +162,17 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
           {followUp.lead && <div className="chat-bubble">
             <p>I can email this conversation to Aamir so he has your project details. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
             <div className="chat-options">
-              {followUp.lead.email && <button disabled={followUp.sending} onClick={() => void sendLead(followUp.lead!.email)}>Send with {followUp.lead.email}</button>}
-              <button disabled={followUp.sending} onClick={() => void sendLead("")}>Send without email</button>
-              <button disabled={followUp.sending} onClick={followUp.dismiss}>Keep chatting</button>
+              {followUp.lead.email && <button disabled={followUp.sending || thinking} onClick={() => void sendLead(followUp.lead!.email)}>Send with {followUp.lead.email}</button>}
+              <button disabled={followUp.sending || thinking} onClick={() => void sendLead("")}>Send without email</button>
+              <button disabled={followUp.sending || thinking} onClick={followUp.dismiss}>Keep chatting</button>
             </div>
             {followUp.sending && <small role="status">Sending your brief…</small>}
             {followUp.error && <small role="alert">{followUp.error}</small>}
           </div>}
           {thinking && <p className="chat-state">Thinking…</p>}
         </div>
-        <div className="chat-options">{clientFaq.map(f => <button disabled={thinking} key={f.short} onClick={() => void ask(f.question)}>{f.short}</button>)}
-          <button className="chat-contact" onClick={() => startInquiry()}>Email Aamir ↗</button></div>
+        <div className="chat-options">{clientFaq.map(f => <button disabled={thinking || followUp.sending} key={f.short} onClick={() => void ask(f.question)}>{f.short}</button>)}
+          <button className="chat-contact" disabled={thinking || followUp.sending} onClick={() => startInquiry()}>Email Aamir ↗</button></div>
       </> : <div className="chat-inquiry">
         <button className="chat-back" onClick={() => { setMode("chat"); setInput(""); setHint(""); }}>← Back to chat</button>
         {status === "sent" ? <div role="status"><strong>Inquiry submitted</strong><p>Aamir can reply directly to {draft.email}.</p>
