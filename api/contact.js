@@ -1,5 +1,27 @@
 const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+
+function inquiryHtml({ name, email, subject, message }) {
+  const text = value => escapeHtml(value).replace(/\r?\n/g, "<br>");
+  const paragraphs = message.trim().split(/\r?\n\r?\n/).map(block => {
+    const turn = block.match(/^(Visitor|Assistant): ([\s\S]*)$/);
+    if (!turn) return `<p style="margin:0 0 16px">${text(block)}</p>`;
+    const accent = turn[1] === "Visitor" ? "#047857" : "#475569";
+    return `<p style="border-left:3px solid ${accent};padding:4px 12px;margin:0 0 16px"><strong style="color:${accent}">${turn[1]}</strong><br>${text(turn[2])}</p>`;
+  }).join("");
+  return `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f1f5f9;color:#172033;font:16px/1.55 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;table-layout:fixed;text-align:left">
+<tr><td style="padding:20px;background:#064e3b;color:white"><small>Aamir Javed · Portfolio</small><h1 style="font-size:22px;margin:6px 0 0;overflow-wrap:anywhere">${text(subject || "New project inquiry")}</h1></td></tr>
+<tr><td style="padding:16px 20px;background:#ecfdf5;word-break:break-word"><strong>${text(name)}</strong><br>Reply email: ${email ? text(email) : "Not provided"}</td></tr>
+<tr><td style="padding:20px;overflow-wrap:anywhere;word-break:break-word">${paragraphs}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
@@ -45,6 +67,7 @@ export default async function handler(req, res) {
         to: [recipient],
         ...(email.trim() ? { reply_to: email.trim() } : {}),
         subject: subject.trim() ? `[Portfolio] ${subject.trim()}` : `[Portfolio] New inquiry from ${name.trim()}`,
+        html: inquiryHtml({ name, email, subject, message }),
         text: `Name: ${name.trim()}\nEmail: ${email.trim() || "Not provided"}\nSubject: ${subject.trim() || "General inquiry"}\n\n${message.trim()}`,
       }),
     });

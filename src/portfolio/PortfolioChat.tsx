@@ -121,8 +121,8 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     const messages: Turn[] = [...turns, { role: "user", content: value }];
     setInput("");
     if (/^(?:projects|which projects can i explore)[?.!]*$/i.test(question.trim())) {
-      const links = PROJECTS.map(project => "/projects/" + project.id);
-      const transcript: Turn[] = [...messages, { role: "assistant", content: ["Explore Aamir’s project pages:", ...links].join("\n") }];
+      const entries = PROJECTS.map(project => project.summary + "\n/projects/" + project.id);
+      const transcript: Turn[] = [...messages, { role: "assistant", content: ["Explore Aamir’s project pages:", ...entries].join("\n\n") }];
       setTurns(transcript);
       return transcript;
     }
@@ -157,7 +157,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
       </header>
       {mode === "chat" ? <>
         <div className="chat-log" role="log" ref={log} aria-label="Conversation" aria-live="polite">
-          <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. Ask me a technology question or tell me what you’re building, and I can suggest how Aamir could help.</p>
+          <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. What are you building, and where are you stuck? I can help you think through the problem and show you relevant work Aamir has done.</p>
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
           {followUp.lead && <div className="chat-bubble">
             <p>I can email this conversation to Aamir so he has your project details. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
