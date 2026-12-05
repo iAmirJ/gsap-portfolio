@@ -94,6 +94,10 @@ export default function ProjectDetailsPage() {
 
       <main className="swe-section">
         <div className="swe-container">
+          <nav aria-label="Breadcrumb" className="mb-3">
+            <Link to="/">Aamir Javed’s portfolio</Link> <span aria-hidden="true"> / </span>
+            <span aria-current="page">{project.title}</span>
+          </nav>
           <div className="mb-4">
             <span className="swe-tag swe-tag-accent">{project.badge}</span>
           </div>
@@ -101,6 +105,10 @@ export default function ProjectDetailsPage() {
           <h1 className="swe-hero-title mb-3" style={{ fontSize: "clamp(1.8rem, 3.4vw, 2.75rem)" }}>
             {project.title}
           </h1>
+
+          <p className="swe-hero-subtitle mb-4" style={{ maxWidth: "72ch" }}>
+            {project.summary}
+          </p>
 
           <div className="swe-modal-image mb-3" style={{ borderRadius: "20px", overflow: "hidden" }}>
             <img src={projectVisual(project).src} alt={projectVisual(project).alt} width="768" height="512" />
@@ -122,9 +130,7 @@ export default function ProjectDetailsPage() {
             </Link>
           </div>
 
-          <p className="swe-hero-subtitle mb-4" style={{ maxWidth: "72ch" }}>
-            {project.summary}
-          </p>
+
 
           <div className="swe-bento-2 mb-5">
             <article className="swe-card">

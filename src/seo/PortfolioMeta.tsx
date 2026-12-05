@@ -21,10 +21,19 @@ export default function PortfolioMeta({ project }: { project?: ProjectItem }) {
     "Explore Aamir Javed’s work as an AI/ML and full-stack software engineer in Pakistan, including RAG systems, video analysis with FastAPI, and CRM platforms.";
   const visual = project ? projectVisual(project) : undefined;
   const image = visual?.src && !visual.src.endsWith(".svg") ? visual : { src: photo, alt: PROFILE.name };
+  const breadcrumb = project && {
+    "@type": "BreadcrumbList", "@id": url + "#breadcrumbs",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Aamir Javed’s portfolio", item: home },
+      { "@type": "ListItem", position: 2, name: project.title, item: url },
+    ],
+  };
   const page = project ? {
     "@type": "WebPage", "@id": url + "#page", url, name: title, description,
+    breadcrumb: { "@id": url + "#breadcrumbs" },
     mainEntity: {
-      "@type": "CreativeWork", "@id": url + "#project", name: project.title,
+      ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
+      "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork", "@id": url + "#project", name: project.title,
       description, author: { "@id": person["@id"] }, keywords: project.tags,
       image: SITE_ORIGIN + visual!.src,
       ...(project.githubUrl || project.liveUrl ? { sameAs: [project.githubUrl, project.liveUrl].filter(Boolean) } : {}),
@@ -34,7 +43,7 @@ export default function PortfolioMeta({ project }: { project?: ProjectItem }) {
     mainEntity: { "@id": person["@id"] },
   };
   const website = { "@type": "WebSite", "@id": home + "#website", url: home, name: "Aamir Javed", author: { "@id": person["@id"] } };
-  const schema = { "@context": "https://schema.org", "@graph": [person, { ...page, isPartOf: { "@id": website["@id"] } }, website] };
+  const schema = { "@context": "https://schema.org", "@graph": [person, { ...page, isPartOf: { "@id": website["@id"] } }, website, ...(breadcrumb ? [breadcrumb] : [])] };
 
   return <>
     <title>{title}</title>
