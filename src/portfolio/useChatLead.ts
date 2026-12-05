@@ -1,7 +1,7 @@
 import { formatConversation, type ChatTurn } from "./chatTranscript";
 import { useRef, useState } from "react";
 
-type Lead = { at: string; email: string; projectId?: string };
+type Lead = { at: string; email: string; projectId?: string; callback?: boolean; phone?: string };
 const address = /[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/i;
 
 export function useChatLead() {
@@ -12,23 +12,25 @@ export function useChatLead() {
   const busy = useRef(false);
   const attempt = useRef({ body: "", key: "" });
 
-  function offer(queries: string[], projectId?: string) {
-    if (!queries.length || notified.current || busy.current) return;
+  function offer(queries: string[], projectId?: string, callback = false) {
+    if (!queries.length || (notified.current && !callback) || busy.current) return;
+    if (callback) notified.current = false;
     setLead(prev => {
-      return { at: prev?.at ?? new Date().toISOString(), projectId: prev?.projectId ?? projectId,
+      return { ...prev, callback: callback || prev?.callback, at: prev?.at ?? new Date().toISOString(), projectId: prev?.projectId ?? projectId,
         email: prev?.email || queries.join(" ").match(address)?.[0] || "" };
     });
   }
 
-  async function send(email: string, turns: ChatTurn[]) {
-    if (!lead || busy.current || notified.current) return false;
+  async function send(email: string, turns: ChatTurn[], phone = "", explicitCallback?: Lead) {
+    const inquiry = explicitCallback ?? lead;
+    if (!inquiry || busy.current || (notified.current && !explicitCallback)) return false;
     busy.current = true; setSending(true); setError("");
-    setLead({ ...lead, email });
+    setLead({ ...inquiry, email, phone });
     try {
-      const time = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "long", timeZone: "Asia/Karachi" }).format(new Date(lead.at));
+      const time = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "long", timeZone: "Asia/Karachi" }).format(new Date(inquiry.at));
       const body = JSON.stringify({ kind: "chatLead", name: "Chat visitor", email, subject: "Project inquiry from Aamir’s Assistant",
-        message: ["Inquiry time (Pakistan): " + time, "Page: " + (lead.projectId ? "/projects/" + lead.projectId : "/"),
-          "", formatConversation(turns, !email)].join("\n") });
+        message: ["Inquiry time (Pakistan): " + time, "Page: " + (inquiry.projectId ? "/projects/" + inquiry.projectId : "/"),
+          ...(phone ? ["Callback number: " + phone] : []), "", formatConversation(turns, !email)].join("\n") });
       if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json",
         "Idempotency-Key": attempt.current.key }, body, signal: AbortSignal.timeout(22000) });

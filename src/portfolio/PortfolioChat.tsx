@@ -7,7 +7,19 @@ import type { Inquiry } from "./useInquiry";
 import "./chat.css";
 
 const emailPattern = /[^\s@<>(),;]+@[^\s@<>(),;]+\.[a-z]{2,}/i;
-const contactIntent = /\b(?:email aamir|contact aamir|send (?:a |my |an )?(?:message|inquiry|email)|(?:want|like|need) to (?:hire|contact|email) (?:you|him|aamir))\b/i;
+const contactIntent = /\b(?:(?:email|message|contact) (?:to )?a{1,2}mir|send (?:a |my |an )?(?:message|inquiry|email)|(?:want|like|need) to (?:hire|contact|email) (?:you|him|aamir))\b/i;
+
+const callbackCue = /\b(?:my (?:phone|mobile|whatsapp|contact)?\s*number|call me|reach me by phone|mera (?:phone |mobile |whatsapp )?number)\b/i;
+const phoneToken = /(?<![\w+])\+?\d(?:[\s().-]*\d){6,14}(?![\s().-]*\d|\w)/g;
+
+function callbackNumber(value: string, awaiting: boolean) {
+  const matches = [...value.matchAll(phoneToken)];
+  if (matches.length !== 1) return "";
+  const match = matches[0];
+  const prefix = value.slice(0, match.index).trim();
+  return (awaiting && /^(?:(?:sure|yes|okay|ok|it's|it is|here it is|here you go)[\s,:-]*)*$/i.test(prefix)) || callbackCue.test(prefix) || /(?:phone|mobile|whatsapp|number|call|reach me)(?: me)?(?: at| on| is)?\s*[:=-]?$/i.test(prefix)
+    ? match[0] : "";
+}
 
 function ChatText({ text }: { text: string }) {
   return <>{text.split(/((?:https:\/\/amirj\.vercel\.app)?\/projects\/[a-z0-9-]+)/g).map((part, i) => {
@@ -74,9 +86,11 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     setMode("inquiry"); setEditing(false); setHint(""); setInput("");
   }
 
-  async function sendLead(email: string, conversation = turns) {
-    if (await followUp.send(email, conversation)) {
-      setTurns(prev => [...prev, { role: "assistant", content: email
+  async function sendLead(email: string, conversation = turns, phone = "", direct = false) {
+    const initial = direct ? { at: new Date().toISOString(), projectId, email, callback: true } : undefined;
+    if (await followUp.send(email, conversation, phone, initial)) {
+      setTurns(prev => [...prev, { role: "assistant", content: phone
+        ? "I’ve sent your conversation to Aamir. He can reach you at " + phone + ". Is there anything else you’d like help with?" : email
         ? "Your project inquiry has been submitted to Aamir. He can reply to " + email + "."
         : "Your project inquiry has been submitted to Aamir without a reply address." }]);
     }
@@ -94,6 +108,24 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     }
     if (followUp.sending) return;
     const replyAddress = replyEmail(value);
+    const callbackRequest = callbackCue.test(value) && (contactIntent.test(value) || /^(?:please )?call me\b/i.test(value) || !!followUp.lead);
+    const awaiting = !!followUp.lead?.callback;
+    const phone = callbackNumber(value, awaiting);
+    if (phone && (callbackRequest || followUp.lead)) {
+      let conversation: Turn[] = [...turns, { role: "user", content: value }];
+      const question = value.slice(value.indexOf(phone) + phone.length).replace(/^[\s.,;:-]+(?:and\s+)?/i, "").trim();
+      if (question) conversation = await ask(value, question) ?? conversation;
+      setInput(""); setTurns(conversation);
+      await sendLead(replyEmail(value), conversation, phone, !followUp.lead);
+      return;
+    }
+    if (!messageAddresses(value).length && (callbackRequest || (awaiting && /^[+\d(). -]+$/.test(value)))) {
+      setInput("");
+      setTurns([...turns, { role: "user", content: value }, { role: "assistant", content:
+        "I can email Aamir our conversation and ask him to call you about your project. What phone or WhatsApp number should he use? Include your country code if you’re outside Pakistan." }]);
+      followUp.offer([value], projectId, true);
+      return;
+    }
     if (followUp.lead && /^(?:please )?send(?: it| the brief)? without (?:an? |my )?(?:email|contact details)[.!]?$/i.test(value)) {
       const conversation: Turn[] = [...turns, { role: "user", content: value }];
       setTurns(conversation); setInput(""); await sendLead("", conversation); return;
@@ -128,11 +160,11 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     }
     setTurns(messages); pending.current = true; setThinking(true);
     let reply = faqReply(question, turns, projectId);
-    const recent: Turn[] = [...turns.slice(-4), { role: "user", content: question }];
+    const recent: Turn[] = [...turns.slice(-10), { role: "user", content: question }];
     let queries = likelyProjectInquiry(value) ? [value] : [];
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: redactAddresses(m.content).slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
+        body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: redactAddresses(m.content).replace(phoneToken, "[number supplied]").slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
       const data = response.ok ? await response.json() : null;
       if (typeof data?.answer === "string" && data.answer) reply = data.answer;
       if (data) queries = Array.isArray(data.leadMessages)
@@ -160,8 +192,9 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
           <p className="chat-bubble">Hi! I’m Aamir’s personal assistant. What are you building, and where are you stuck? I can help you think through the problem and show you relevant work Aamir has done.</p>
           {turns.map((turn, i) => <p key={i} className={"chat-bubble " + turn.role}><ChatText text={turn.content} /></p>)}
           {followUp.lead && <div className="chat-bubble">
-            <p>I can email this conversation to Aamir so he has your project details. Which email should he reply to? Type it below to send your brief, or choose an option.</p>
+            {followUp.lead.callback ? <p>{followUp.lead.phone ? "Your callback inquiry is ready to retry." : "You can also keep chatting or send the conversation without contact details."}</p> : <p>I can email this conversation to Aamir so he has your project details. Which email should he reply to? Type it below to send your brief, or choose an option.</p>}
             <div className="chat-options">
+              {followUp.lead.phone && <button disabled={followUp.sending || thinking} onClick={() => void sendLead(followUp.lead!.email, turns, followUp.lead!.phone)}>Retry callback inquiry</button>}
               {followUp.lead.email && <button disabled={followUp.sending || thinking} onClick={() => void sendLead(followUp.lead!.email)}>Send with {followUp.lead.email}</button>}
               <button disabled={followUp.sending || thinking} onClick={() => void sendLead("")}>Send without email</button>
               <button disabled={followUp.sending || thinking} onClick={followUp.dismiss}>Keep chatting</button>

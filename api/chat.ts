@@ -32,7 +32,7 @@ export default {
     if (Number(request.headers.get("content-length")) > 24000) return json({ error: "Message too long" }, 413);
     const body = await request.json().catch(() => null);
     const messages = body?.messages;
-    if (!Array.isArray(messages) || !messages.length || messages.length > 5 ||
+    if (!Array.isArray(messages) || !messages.length || messages.length > 11 ||
       messages.some(item => !item || !["assistant", "user"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() || item.content.length > 1200) ||
       messages.at(-1).role !== "user") return json({ error: "Invalid messages" }, 400);
