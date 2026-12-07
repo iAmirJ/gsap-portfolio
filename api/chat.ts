@@ -1,3 +1,4 @@
+import { rateLimit } from "../server/rateLimit.js";
 import { explicitRequest, faqReply, greetingReply, likelyProjectInquiry, scopeRedirect } from "../src/portfolio/clientFaq.js";
 import { PROFILE, PROJECTS, EXPERIENCES, SKILL_GROUPS } from "../src/portfolio/portfolioData.js";
 
@@ -37,6 +38,9 @@ export default {
         typeof item.content !== "string" || !item.content.trim() || item.content.length > 1200) ||
       messages.at(-1).role !== "user") return json({ error: "Invalid messages" }, 400);
 
+    const wait = await rateLimit("chat", request.headers.get("x-vercel-forwarded-for") ?? request.headers.get("x-forwarded-for"), undefined);
+    if (wait) return Response.json({ mode: "limited", answer: "You can keep browsing the portfolio. Please try the assistant again in " + Math.ceil(wait / 60) + " min." },
+      { status: 429, headers: { "Retry-After": String(wait), "Cache-Control": "no-store" } });
     const redirect = () => json({ mode: "scoped", answer: scopeRedirect });
     if (explicitRequest(messages.at(-1).content)) return redirect();
     const last = messages.at(-1).content;

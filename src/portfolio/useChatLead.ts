@@ -34,6 +34,10 @@ export function useChatLead() {
       if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json",
         "Idempotency-Key": attempt.current.key }, body, signal: AbortSignal.timeout(22000) });
+      if (response.status === 429) {
+        const minutes = Math.max(1, Math.ceil(Number(response.headers.get("Retry-After")) / 60));
+        setError("Please wait " + minutes + " min before sending another inquiry."); return false;
+      }
       if (!response.ok || (await response.json()).success !== true) throw new Error();
       notified.current = true; setLead(null); return true;
     } catch {

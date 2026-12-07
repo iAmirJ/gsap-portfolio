@@ -1,3 +1,4 @@
+import { rateLimit } from "../server/rateLimit.js";
 const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 function escapeHtml(value) {
@@ -47,6 +48,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ success: false, message: "Invalid inquiry reference." });
   }
 
+  const wait = await rateLimit("contact", req.headers?.["x-vercel-forwarded-for"] ?? req.headers?.["x-forwarded-for"], req.socket?.remoteAddress);
+  if (wait) {
+    res.setHeader("Retry-After", String(wait));
+    return res.status(429).json({ success: false, message: "Please wait " + Math.ceil(wait / 60) + " min before sending another inquiry." });
+  }
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const recipient = process.env.RECIPIENT_EMAIL || "amirjaved1925@gmail.com";

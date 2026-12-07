@@ -165,7 +165,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: recent.map(m => ({ ...m, content: redactAddresses(m.content).replace(phoneToken, "[number supplied]").slice(0, 1200) })), projectId }), signal: AbortSignal.timeout(12000) });
-      const data = response.ok ? await response.json() : null;
+      const data = response.ok || response.status === 429 ? await response.json() : null;
       if (typeof data?.answer === "string" && data.answer) reply = data.answer;
       if (data) queries = Array.isArray(data.leadMessages)
         ? recent.filter((m, i) => m.role === "user" && data.leadMessages.includes(i)).map(m => m.content) : [];

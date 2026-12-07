@@ -7,6 +7,7 @@ import tseslint from "typescript-eslint";
 export default [
   { ignores: ["dist/**", "public/**", "disk/**", "1.Orisa_development/**", "3.Orisa-Nextjs/**", "scripts/**"] },
   js.configs.recommended,
+  { files: ["api/**/*.js", "server/**/*.js"], languageOptions: { globals: globals.node } },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
