@@ -96,6 +96,12 @@ export default function ContactSection({ inquiry }: { inquiry: Inquiry }) {
               <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="swe-btn-secondary">
                 LinkedIn ↗
               </a>
+              <a href={PROFILE.fiverr} target="_blank" rel="noreferrer" className="swe-btn-secondary">
+                Fiverr ↗
+              </a>
+              <a href={PROFILE.upwork} target="_blank" rel="noreferrer" className="swe-btn-secondary">
+                Upwork ↗
+              </a>
             </div>
           </article>
 

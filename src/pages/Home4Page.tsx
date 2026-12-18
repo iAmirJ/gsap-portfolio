@@ -37,15 +37,55 @@ export default function Home4Page() {
       if (!mounted || !shellRef.current) return;
 
       ctx = gsap.context(() => {
-        const items = gsap.utils.toArray<HTMLElement>(".swe-reveal");
+        // 1. Staggered hero entrance
+        const heroItems = gsap.utils.toArray<HTMLElement>(".swe-hero .swe-reveal");
+        if (heroItems.length) {
+          gsap.from(heroItems, {
+            y: 24,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+
+        // 2. Animated metric counters (e.g. 3+, 10+, 4)
+        const metricEls = gsap.utils.toArray<HTMLElement>(".swe-metric-value");
+        metricEls.forEach((el) => {
+          const raw = el.textContent?.trim() ?? "";
+          const match = raw.match(/^(\d+)(.*)$/);
+          if (!match) return;
+          const target = Number(match[1]);
+          const suffix = match[2] ?? "";
+          const state = { val: 0 };
+          gsap.to(state, {
+            val: target,
+            duration: 1.2,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = `${Math.round(state.val)}${suffix}`;
+            },
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              once: true,
+            },
+          });
+        });
+
+        // 3. Smooth scroll reveals for sections below hero
+        const items = gsap.utils.toArray<HTMLElement>("section:not(.swe-hero) .swe-reveal");
         items.forEach((el) => {
-          const siblings = Array.from(el.parentElement?.children || []).filter((node) => node.classList.contains("swe-reveal"));
+          const siblings = Array.from(el.parentElement?.children || []).filter((node) =>
+            node.classList.contains("swe-reveal"),
+          );
           const delay = siblings.length > 1 ? Math.min(siblings.indexOf(el) * 0.08, 0.24) : 0;
           gsap.from(el, {
-            y: 30,
+            y: 26,
             delay,
             opacity: 0,
-            duration: 0.8,
+            duration: 0.72,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {

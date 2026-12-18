@@ -94,30 +94,52 @@ export default function ProjectsSection() {
                 ))}
               </div>
 
-              <div className="swe-project-links justify-content-between">
+              <div className="swe-project-links justify-content-between align-items-center" style={{ flexWrap: "wrap", gap: "8px 12px" }}>
                 <button type="button" className="swe-project-link swe-project-title-btn" onClick={() => setSelected(project)}>
                   View Details →
                 </button>
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="swe-project-link"
-                  >
-                    GitHub ↗
-                  </a>
-                )}
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="swe-project-link"
-                  >
-                    Live Site ↗
-                  </a>
-                )}
+                <div className="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="swe-project-link"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="swe-project-link"
+                    >
+                      Live Site ↗
+                    </a>
+                  )}
+                  {project.fiverrUrl && (
+                    <a
+                      href={project.fiverrUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="swe-project-link"
+                    >
+                      Fiverr ↗
+                    </a>
+                  )}
+                  {project.upworkUrl && (
+                    <a
+                      href={project.upworkUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="swe-project-link"
+                    >
+                      Upwork ↗
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           ))}

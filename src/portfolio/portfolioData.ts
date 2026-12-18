@@ -11,6 +11,8 @@ export interface ProjectItem {
   tags: string[];
   githubUrl?: string;
   liveUrl?: string;
+  fiverrUrl?: string;
+  upworkUrl?: string;
   isExtra?: boolean;
 }
 
@@ -42,13 +44,15 @@ export const PROFILE = {
   phoneHref: "tel:+923051925331",
   github: "https://github.com/iAmirJ",
   linkedin: "https://linkedin.com/in/iAmirJ",
+  fiverr: "https://www.fiverr.com/amir_javed_1",
+  upwork: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
   resume: "https://drive.google.com/file/d/1zkFZL6Z4upEdei0Zv4AewoHZ_pCjP2Qu/view?usp=sharing",
   bio: "I’m Aamir Javed, a software engineer based in Pakistan. I build retrieval-augmented generation (RAG) systems, multi-agent workflows, and web applications with FastAPI, Node.js, React, Next.js, and PostgreSQL.",
 };
 
 export const HERO_METRICS = [
   { value: "3+", label: "Engineering Roles (AI & MERN)" },
-  { value: "9+", label: "Production & GitHub Projects" },
+  { value: "10+", label: "Production & GitHub Projects" },
   { value: "4", label: "Verified Industry Credentials" },
 ];
 
@@ -178,6 +182,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["Next.js", "JavaScript", "REST APIs", "CRM", "Vercel"],
     liveUrl: "https://jashn.pk/",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
   },
   {
     id: "videomind",
@@ -195,6 +201,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["React.js", "Python", "FastAPI", "RAG", "Vector DB", "JWT"],
     githubUrl: "https://github.com/iAmirJ/VideoContentExtractor",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70?p=2049961208122081280",
   },
   {
     id: "mgc-sales",
@@ -212,6 +220,26 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["Python", "Scikit-Learn", "PostgreSQL", "RAG", "Streamlit"],
     githubUrl: "https://github.com/iAmirJ/mgc-sales-assistant",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
+  },
+  {
+    id: "hia-agent",
+    title: "Health Insights Agent (HIA) — Medical Report Analyzer",
+    badge: "Agentic AI & RAG",
+    category: "ai",
+    summary:
+      "Health Insights Agent (HIA) analyzes medical blood reports using an Analysis Agent for detailed reporting and a RAG Chat Agent powered by FAISS and HuggingFace for follow-up Q&A.",
+    architectureOverview:
+      "Built with an agentic architecture pairing an Analysis Agent for structured blood-report evaluation with a RAG Chat Agent (FAISS + HuggingFace). Implemented a multi-model LLM cascade via Groq (Llama 3.x series) with fallback support, Supabase authentication, persistent chat sessions, and PDF extraction inside a responsive Streamlit UI.",
+    highlights: [
+      "Dual-agent architecture: Analysis Agent for reporting + RAG Chat Agent (FAISS, HuggingFace)",
+      "Multi-model LLM cascade via Groq (Llama 3.x series) ensuring fast, fallback-supported responses",
+      "Supabase authentication, persistent chat sessions, and PDF blood-report extraction in Streamlit",
+    ],
+    tags: ["Python", "LangChain", "FAISS", "Groq", "Supabase", "Streamlit", "RAG"],
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70?p=2050284513131237376",
   },
   {
     id: "eco-csr",
@@ -229,6 +257,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["LangGraph", "LangChain", "Pinecone", "Gemini", "FastAPI"],
     githubUrl: "https://github.com/iAmirJ/eco-csr-agent",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
   },
   {
     id: "book-rag",
@@ -246,6 +276,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["Python", "LangChain", "FAISS", "FastAPI", "Streamlit"],
     githubUrl: "https://github.com/iAmirJ/Enterprise-book-analyzer-RAG",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
   },
   {
     id: "cohort9-mern",
@@ -263,6 +295,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["React.js", "Node.js", "Express.js", "PostgreSQL", "SonarQube", "Pino"],
     githubUrl: "https://github.com/iAmirJ/cohort-9-mern-11642-aamir",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
+    isExtra: true,
   },
   {
     id: "django-aws-app",
@@ -279,6 +314,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["Python", "Django", "AWS", "Cloud Deployment"],
     githubUrl: "https://github.com/iAmirJ/django-app",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
     isExtra: true,
   },
   {
@@ -296,6 +333,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["TypeScript", "React", "UI Architecture"],
     githubUrl: "https://github.com/iAmirJ/personal-portfolio",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
     isExtra: true,
   },
   {
@@ -313,6 +352,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["C++", "Operating Systems", "Data Structures", "Algorithms"],
     githubUrl: "https://github.com/iAmirJ/Operating-System-Project",
+    fiverrUrl: "https://www.fiverr.com/amir_javed_1",
+    upworkUrl: "https://www.upwork.com/freelancers/~019fbf6f751f725e70",
     isExtra: true,
   },
 ];

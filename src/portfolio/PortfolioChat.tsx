@@ -1,3 +1,4 @@
+import BackToTopButton from "./BackToTopButton";
 import { accompanyingText, messageAddresses, redactAddresses, replyEmail, type ChatTurn as Turn } from "./chatTranscript";
 import { useChatLead } from "./useChatLead";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -28,7 +29,23 @@ function ChatText({ text }: { text: string }) {
   })}</>;
 }
 
-export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry; projectId?: string }) {
+export default function PortfolioChat({
+  inquiry,
+  projectId,
+}: {
+  inquiry: Inquiry;
+  projectId?: string;
+}) {
+  const [shiftedUp, setShowBackToTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop((window.scrollY || document.documentElement.scrollTop) > 260);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"chat" | "inquiry">("chat");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -179,7 +196,7 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
   }
 
   const review = mode === "inquiry" && (editing || step === "review");
-  return <div className={open ? "portfolio-chat chat-open" : "portfolio-chat"}>
+  return <><div className={`portfolio-chat ${open ? "chat-open" : ""} ${shiftedUp && !open ? "is-shifted" : ""}`.trim()}>
     {open && <section ref={panel} tabIndex={-1} id="portfolio-chat-panel" role="dialog" aria-label="Aamir’s Assistant"
       onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); close(); } }}>
       <header className="chat-header">
@@ -232,9 +249,11 @@ export default function PortfolioChat({ inquiry, projectId }: { inquiry: Inquiry
     </section>}
     <button type="button" className="chat-launcher" aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
       aria-expanded={open} aria-controls={open ? "portfolio-chat-panel" : undefined} ref={launcher} onClick={() => open ? close() : setOpen(true)}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {open ? <path d="m6 6 12 12M18 6 6 18"/> : <g data-icon="robot"><path d="M12 6V3m-8 9H2m20 0h-2"/><rect x="4" y="6" width="16" height="14" rx="4"/><circle cx="8.5" cy="12" r="1" fill="currentColor"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/><path d="M9.5 16h5"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/></g>}
+      <span className="chat-launcher-tooltip" aria-hidden="true">Ask Aamir&apos;s AI</span>
+      <span className="chat-launcher-ring" aria-hidden="true" />
+      <svg className="chat-launcher-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {open ? <path d="m6 6 12 12M18 6 6 18"/> : <g data-icon="robot"><path d="M12 6V3m-8 9H2m20 0h-2"/><rect x="4" y="6" width="16" height="14" rx="4"/><circle className="bot-eye" cx="8.5" cy="12" r="1.15" fill="currentColor"/><circle className="bot-eye" cx="15.5" cy="12" r="1.15" fill="currentColor"/><path d="M9.5 16h5"/><circle className="bot-antenna" cx="12" cy="2.5" r="1.1" fill="currentColor"/></g>}
       </svg>
     </button>
-  </div>;
+  </div><BackToTopButton visible={shiftedUp && !open} /></>;
 }

@@ -125,6 +125,16 @@ export default function ProjectDetailsPage() {
                 Visit Live Deployment ↗
               </a>
             )}
+            {project.fiverrUrl && (
+              <a href={project.fiverrUrl} target="_blank" rel="noreferrer" className="swe-btn-secondary">
+                Fiverr Portfolio ↗
+              </a>
+            )}
+            {project.upworkUrl && (
+              <a href={project.upworkUrl} target="_blank" rel="noreferrer" className="swe-btn-secondary">
+                Upwork Portfolio ↗
+              </a>
+            )}
             <Link to="/#contact" className="swe-btn-secondary">
               Discuss Similar Architecture
             </Link>

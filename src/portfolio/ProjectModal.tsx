@@ -31,6 +31,8 @@ export default function ProjectModal({ project, onClose }: { project: ProjectIte
         <div className="swe-modal-actions">
           {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="swe-btn-primary">Live Deployment ↗</a>}
           {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="swe-btn-secondary">Source Code ↗</a>}
+          {project.fiverrUrl && <a href={project.fiverrUrl} target="_blank" rel="noopener noreferrer" className="swe-btn-secondary">Fiverr ↗</a>}
+          {project.upworkUrl && <a href={project.upworkUrl} target="_blank" rel="noopener noreferrer" className="swe-btn-secondary">Upwork ↗</a>}
         </div>
         <div className="swe-modal-heading">
           <span className="swe-eyebrow">{project.badge}</span>
