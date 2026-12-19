@@ -50,6 +50,20 @@ export default function Home4Page() {
           });
         }
 
+        gsap.from(".swe-title-mask > span", {
+          yPercent: 105, duration: 0.8, stagger: 0.09, ease: "power3.out", clearProps: "transform",
+        });
+        gsap.from(".swe-metric-arc path", {
+          strokeDashoffset: 1, duration: 1, stagger: 0.1, ease: "power2.out",
+          scrollTrigger: { trigger: ".swe-hero-metrics", start: "top 92%", once: true },
+        });
+        gsap.utils.toArray<HTMLElement>(".swe-project-cover").forEach((cover) => {
+          gsap.from(cover, {
+            clipPath: "inset(0 0 65% 0)", duration: 0.65, ease: "power3.out",
+            clearProps: "clipPath", scrollTrigger: { trigger: cover, start: "top 96%", once: true },
+          });
+        });
+
         // 2. Animated metric counters (e.g. 3+, 10+, 4)
         const metricEls = gsap.utils.toArray<HTMLElement>(".swe-metric-value");
         metricEls.forEach((el) => {

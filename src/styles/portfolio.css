@@ -1035,3 +1035,8 @@
 @keyframes swe-dialog-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
 .swe-brand-photo { display: block; object-fit: cover; object-position: center 22%; border-radius: 50%; flex-shrink: 0; background: #fff; border: 1px solid var(--swe-border); }
+
+.swe-title-mask { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: bottom; }
+.swe-title-mask > span { display: block; }
+.swe-metric-arc { display: block; width: 38px; height: 12px; margin: 2px 0 5px; }
+.swe-metric-arc path { fill: none; stroke: var(--swe-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }

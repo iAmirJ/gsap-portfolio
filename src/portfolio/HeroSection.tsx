@@ -94,8 +94,8 @@ export default function HeroSection() {
             </div>
 
             <h1 className="swe-hero-title">
-              AI/ML &amp; Full-Stack{" "}
-              <span className="swe-hero-gradient">Software Engineer</span>
+              <span className="swe-title-mask"><span>AI/ML &amp; Full-Stack</span></span>{" "}
+              <span className="swe-title-mask"><span className="swe-hero-gradient">Software Engineer</span></span>
             </h1>
 
             <p className="swe-hero-subtitle">{PROFILE.bio}</p>
@@ -129,6 +129,9 @@ export default function HeroSection() {
               {HERO_METRICS.map((metric) => (
                 <div key={metric.label}>
                   <div className="swe-metric-value">{metric.value}</div>
+                  <svg className="swe-metric-arc" viewBox="0 0 40 12" aria-hidden="true">
+                    <path d="M1 11 Q20 -7 39 11" pathLength="1" />
+                  </svg>
                   <div className="swe-metric-label">{metric.label}</div>
                 </div>
               ))}
