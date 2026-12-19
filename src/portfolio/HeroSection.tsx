@@ -69,7 +69,10 @@ function renderHighlightedCode(tabId: TabId) {
   );
 }
 
+const featuredTools = ["Python", "FastAPI", "React", "PostgreSQL", "LangGraph", "TypeScript"];
+
 export default function HeroSection() {
+  const [paused, setPaused] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>(TERMINAL_TABS[0].id);
   const [copied, setCopied] = useState(false);
 
@@ -100,6 +103,17 @@ export default function HeroSection() {
 
             <p className="swe-hero-subtitle">{PROFILE.bio}</p>
 
+            <div className="swe-stack-strip" data-paused={paused}>
+              <div className="swe-stack-window">
+                <div className="swe-stack-track">
+                  {[0, 1].map(copy => <div key={copy} className="swe-stack-group" aria-hidden={copy === 1}>
+                    {featuredTools.map(tool => <span key={tool}>{tool}</span>)}
+                  </div>)}
+                </div>
+              </div>
+              <button type="button" aria-label={paused ? "Play skills animation" : "Pause skills animation"}
+                onClick={() => setPaused(!paused)}>{paused ? "▶" : "Ⅱ"}</button>
+            </div>
             <div className="swe-hero-actions d-flex flex-wrap align-items-center gap-3">
               <a href="#projects" className="swe-btn-primary">
                 Explore Projects
